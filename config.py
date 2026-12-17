@@ -12,3 +12,9 @@ class Config:
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
     REMEMBER_COOKIE_HTTPONLY = True
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024
+
+    # --- AI coach (optional). Without ANTHROPIC_API_KEY the coach page shows "not available". ---
+    ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
+    AI_MODEL = os.environ.get("AI_MODEL", "claude-sonnet-5-5")
+    AI_DAILY_LIMIT = int(os.environ.get("AI_DAILY_LIMIT", "5"))               # reports per user per day
+    AI_GLOBAL_DAILY_LIMIT = int(os.environ.get("AI_GLOBAL_DAILY_LIMIT", "200"))  # reports for everyone per day (spend cap)

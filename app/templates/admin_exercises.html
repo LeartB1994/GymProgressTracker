@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Built-in exercises · Admin{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="muted"><a href="{{ url_for('admin.index') }}">Admin</a> / Exercises</p><h1>Built-in exercises</h1><p class="muted">{{ items|length }} shown · {{ with_image }} with an image · {{ with_link }} with a how-to link</p></div></header>
+<form class="row search" method="get"><input class="input" name="q" placeholder="Search exercises" value="{{ q }}"><select class="input auto" name="group"><option value="">All muscle groups</option>{% for x in groups %}<option {{ 'selected' if x == g }}>{{ x }}</option>{% endfor %}</select><button class="btn ghost">Filter</button></form>
+<div class="card"><div class="scroll"><table class="tbl"><thead><tr><th></th><th>Exercise</th><th>Muscle</th><th>Equipment</th><th>Link</th><th></th></tr></thead><tbody>
+{% for e in items %}<tr><td>{% if e.image %}<img class="ex-thumb" src="{{ ex_img(e) }}" alt="">{% else %}<span class="ex-thumb ph">{{ e.name[:1] }}</span>{% endif %}</td><td><b>{{ e.name }}</b></td><td>{{ e.muscle_group }}</td><td>{{ e.equipment }}</td>
+<td>{% if e.link_url %}<a href="{{ e.link_url }}" target="_blank" rel="noopener noreferrer nofollow">Open</a>{% else %}<span class="muted">–</span>{% endif %}</td><td><a class="btn ghost sm" href="{{ url_for('admin.exercise_edit', eid=e.id) }}">Edit</a></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No exercises match.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

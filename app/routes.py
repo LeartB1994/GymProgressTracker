@@ -11,6 +11,7 @@ from .forms import RegisterForm, LoginForm, PasswordForm
 from .models import (User, Profile, Exercise, Workout, WorkoutExercise, SetEntry, Measurement, Goal,
                      Achievement, UserAchievement)
 from . import services as S
+from . import exercise_media as M
 
 bp = Blueprint("main", __name__)
 RANGES = {"7": 7, "30": 30, "90": 90, "180": 180, "365": 365, "all": 0}
@@ -56,6 +57,11 @@ def safe_next(target):
     return None
 
 
+@bp.app_template_global("ex_img")
+def ex_img(e):
+    return url_for("static", filename="uploads/exercises/" + e.image) if e.image else None
+
+
 @bp.app_template_filter("dw")
 def f_dw(v):
     return "–" if v is None else fmt(S.to_disp_w(v, units()))
@@ -77,8 +83,9 @@ def f_num(v):
 def ctx():
     if current_user.is_authenticated:
         p = current_user.profile
-        return dict(theme=p.theme, wl="lb" if p.units == "imperial" else "kg", ll="in" if p.units == "imperial" else "cm", profile=p)
-    return dict(theme="dark", wl="kg", ll="cm", profile=None)
+        return dict(theme=p.theme, wl="lb" if p.units == "imperial" else "kg", ll="in" if p.units == "imperial" else "cm", profile=p,
+                    ai_enabled=bool(current_app.config.get("ANTHROPIC_API_KEY")))
+    return dict(theme="dark", wl="kg", ll="cm", profile=None, ai_enabled=False)
 
 
 @bp.before_request
@@ -255,7 +262,7 @@ def dashboard():
 # ---------- workouts ----------
 def exercise_payload():
     exs = Exercise.query.filter(or_(Exercise.user_id.is_(None), Exercise.user_id == current_user.id)).order_by(Exercise.name).all()
-    return [dict(id=e.id, name=e.name, muscle=e.muscle_group, equipment=e.equipment) for e in exs]
+    return [dict(id=e.id, name=e.name, muscle=e.muscle_group, equipment=e.equipment, image=ex_img(e)) for e in exs]
 
 
 def last_sets(uid, u):
@@ -441,21 +448,34 @@ def exercises():
 @bp.route("/exercises/new", methods=["POST"])
 @login_required
 def exercise_new():
-    name = request.form.get("name", "").strip()[:80]
-    group = request.form.get("muscle_group")
-    if not name or group not in S.GROUPS:
-        flash("Add a name and choose a muscle group.", "error")
+    ex = Exercise(user_id=current_user.id)
+    err = M.apply_form(ex, request.form, request.files, current_user.id)
+    if err:
+        flash(err, "error")
         return redirect(url_for("main.exercises"))
-    dup = Exercise.query.filter(or_(Exercise.user_id.is_(None), Exercise.user_id == current_user.id), Exercise.name.ilike(name)).first()
-    if dup:
-        flash("An exercise with that name already exists.", "error")
-        return redirect(url_for("main.exercises"))
-    db.session.add(Exercise(user_id=current_user.id, name=name, muscle_group=group,
-                            equipment=request.form.get("equipment", "").strip()[:40] or "Bodyweight",
-                            instructions=request.form.get("instructions", "").strip()[:2000] or None))
+    db.session.add(ex)
     db.session.commit()
-    flash("%s added to your library." % name, "ok")
+    flash("%s added to your library." % ex.name, "ok")
     return redirect(url_for("main.exercises", mine=1))
+
+
+@bp.route("/exercises/<int:eid>/edit", methods=["GET", "POST"])
+@login_required
+def exercise_edit(eid):
+    ex = visible_exercise(eid)
+    if ex.user_id != current_user.id:
+        abort(403)
+    if request.method == "POST":
+        err = M.apply_form(ex, request.form, request.files, current_user.id)
+        if err:
+            flash(err, "error")
+            db.session.rollback()
+        else:
+            db.session.commit()
+            flash("Exercise updated.", "ok")
+            return redirect(url_for("main.exercise_detail", eid=ex.id))
+    return render_template("exercise_form.html", ex=ex, groups=S.GROUPS, action=url_for("main.exercise_edit", eid=ex.id),
+                           back=url_for("main.exercise_detail", eid=ex.id), admin=False)
 
 
 @bp.route("/exercises/<int:eid>")
@@ -479,8 +499,10 @@ def exercise_delete(eid):
     if WorkoutExercise.query.filter_by(exercise_id=eid).first() or Goal.query.filter_by(exercise_id=eid).first():
         flash("%s is used in your workouts or goals, so it can't be deleted." % ex.name, "error")
         return redirect(url_for("main.exercises", mine=1))
+    img = ex.image
     db.session.delete(ex)
     db.session.commit()
+    M.delete_image(img)
     flash("Exercise deleted.", "ok")
     return redirect(url_for("main.exercises", mine=1))
 

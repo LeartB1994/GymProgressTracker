@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Edit {{ ex.name }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Edit exercise</h1>{% if admin %}<p class="muted">Built-in exercise. Changes are visible to every user.</p>{% endif %}</div><a class="btn ghost" href="{{ back }}">Cancel</a></header>
+<section class="card" style="max-width:640px"><form method="post" enctype="multipart/form-data" action="{{ action }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="field">Name<input class="input" name="name" required maxlength="80" value="{{ ex.name }}"></label>
+<div class="grid2"><label class="field">Muscle group<select class="input" name="muscle_group">{% for x in groups %}<option {{ 'selected' if x == ex.muscle_group }}>{{ x }}</option>{% endfor %}</select></label>
+<label class="field">Equipment<input class="input" name="equipment" maxlength="40" value="{{ ex.equipment or '' }}"></label></div>
+<label class="field">Instructions<textarea class="input" name="instructions" rows="4" maxlength="2000">{{ ex.instructions or '' }}</textarea></label>
+<label class="field">How-to link (optional)<input class="input" type="url" name="link_url" maxlength="300" placeholder="https://musclewiki.com/..." value="{{ ex.link_url or '' }}"></label>
+<div class="field">Image (optional, shown small)
+  {% if ex.image %}<div class="row" style="margin:.4rem 0"><img class="ex-thumb big" src="{{ ex_img(ex) }}" alt=""><label class="check"><input type="checkbox" name="remove_image" value="1"> Remove image</label></div>{% endif %}
+  <input class="input" type="file" name="image" accept="image/png,image/jpeg,image/webp"><small class="muted">PNG, JPG or WebP. It's resized to a small thumbnail.</small></div>
+<button class="btn">Save changes</button></form></section>
+{% endblock %}

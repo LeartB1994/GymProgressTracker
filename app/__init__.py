@@ -18,7 +18,7 @@ def create_app(overrides=None):
     os.makedirs(app.instance_path, exist_ok=True)
     if not app.config.get("SQLALCHEMY_DATABASE_URI"):
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(app.instance_path, "setwise.db")
-    os.makedirs(os.path.join(app.static_folder, "uploads"), exist_ok=True)
+    os.makedirs(os.path.join(app.static_folder, "uploads", "exercises"), exist_ok=True)
 
     db.init_app(app)
     login.init_app(app)
@@ -31,6 +31,8 @@ def create_app(overrides=None):
     app.register_blueprint(bp)
     from .admin import admin_bp
     app.register_blueprint(admin_bp)
+    from .coach import coach_bp
+    app.register_blueprint(coach_bp)
 
     @app.cli.command("init-db")
     def init_db():
@@ -107,6 +109,13 @@ def upgrade_schema():
         stmts.append("ALTER TABLE users ADD COLUMN last_login_at DATETIME NULL")
     if "last_seen_at" not in have:
         stmts.append("ALTER TABLE users ADD COLUMN last_seen_at DATETIME NULL")
+    ex_cols = {c["name"] for c in inspect(db.engine).get_columns("exercises")}
+    if "image" not in ex_cols:
+        stmts.append("ALTER TABLE exercises ADD COLUMN image VARCHAR(80) NULL")
+    if "link_url" not in ex_cols:
+        stmts.append("ALTER TABLE exercises ADD COLUMN link_url VARCHAR(300) NULL")
+    if "ai_consent_at" not in {c["name"] for c in inspect(db.engine).get_columns("profiles")}:
+        stmts.append("ALTER TABLE profiles ADD COLUMN ai_consent_at DATETIME NULL")
     with db.engine.begin() as conn:
         for q in stmts:
             conn.execute(text(q))

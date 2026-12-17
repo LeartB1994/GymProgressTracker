@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Coach report{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="muted"><a href="{{ url_for('coach.page') }}">AI Coach</a> / Report</p><h1>{{ r.created_at.strftime('%b %d, %Y') }}</h1><p class="muted">{{ r.period_days }}-day look-back · {% if r.focus %}{{ r.focus.split(',')|map('replace','_',' ')|map('capitalize')|join(', ') }}{% else %}Your question{% endif %}</p></div>
+<form method="post" action="{{ url_for('coach.delete_report', rid=r.id) }}" class="inline" data-confirm="Delete this report?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger">Delete</button></form></header>
+{% if r.question %}<div class="card"><h3>Your question</h3><p>{{ r.question }}</p></div>{% endif %}
+<section class="card"><div class="md" id="out" data-md="{{ r.response }}"></div><p class="muted hint">AI-generated from your logged data. It isn't medical advice. For pain or injury, see a qualified professional.</p></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/coach.js') }}"></script><script>const o=document.getElementById('out');o.innerHTML=Coach.md(o.dataset.md);</script>{% endblock %}

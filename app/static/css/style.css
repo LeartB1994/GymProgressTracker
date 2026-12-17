@@ -81,3 +81,7 @@ dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--surf
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .del{display:inline-block;margin-left:.6rem;vertical-align:middle}.del summary{cursor:pointer;color:var(--bad)}.del form{display:flex;gap:.5rem;margin-top:.5rem;min-width:260px}.pager{margin-top:1rem;justify-content:center}
 .hint{font-size:.88rem;margin:-.4rem 0 1rem}.search select.input{flex:none}
+.md h3{font-size:1.35rem;margin:1.1rem 0 .3rem}.md h4{margin:.9rem 0 .2rem}.md p{margin:.4rem 0}.md ul,.md ol{margin:.3rem 0 .6rem;padding-left:1.3rem}.md li{margin:.2rem 0}.md strong{color:var(--text)}.md code{background:var(--raised);padding:0 .3rem;border-radius:5px}
+.ex-row{display:flex;gap:.7rem;align-items:center}.ex-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--raised);display:inline-grid;place-items:center}
+.ex-thumb.ph{color:var(--mute);font:600 1.5rem var(--display);border:1px dashed var(--line)}.ex-thumb.big{width:110px;height:110px;border-radius:14px}
+.pick li .ex-thumb{width:40px;height:40px}.pick li{justify-content:flex-start;gap:.7rem}.ex-card h3 .ex-thumb{width:34px;height:34px;vertical-align:middle;margin-right:.4rem}

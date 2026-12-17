@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Admin{% endblock %}
 {% block content %}
-<header class="page-head"><div><h1>Admin</h1><p class="muted">Accounts and activity. Open a user to see their workouts, exercises and records (read-only).</p></div><a class="btn" href="{{ url_for('admin.overview') }}">Overview charts</a></header>
+<header class="page-head"><div><h1>Admin</h1><p class="muted">Accounts and activity. Open a user to see their workouts, exercises and records (read-only).</p></div><div class="row"><a class="btn ghost" href="{{ url_for('admin.exercises_list') }}">Built-in exercises</a><a class="btn" href="{{ url_for('admin.overview') }}">Overview charts</a></div></header>
 <section class="stats">
   <div class="card stat"><span>Users</span><b>{{ stats.users }}</b><small>{{ stats.new7 }} new this week</small></div>
   <div class="card stat"><span>Active users</span><b>{{ stats.active30 }}</b><small>logged a workout in 30 days</small></div>

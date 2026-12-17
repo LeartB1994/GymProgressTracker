@@ -4,10 +4,10 @@ const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>
 $('w-name').value=st.name||'';$('w-date').value=st.date;$('w-dur').value=st.duration??'';$('w-notes').value=st.notes||'';
 ['name','date','notes'].forEach(k=>$('w-'+k).addEventListener('input',e=>st[k]=e.target.value));
 $('w-dur').addEventListener('input',e=>st.duration=e.target.value);
-const list=$('ex-list');
+const list=$('ex-list');const imgOf=id=>{const e=W.exercises.find(x=>x.id==id);return e&&e.image?`<img class="ex-thumb" src="${esc(e.image)}" alt="">`:'';};
 function render(){
   list.innerHTML=st.exercises.map((ex,i)=>`<div class="card ex-card" data-i="${i}">
-   <div class="between"><h3>${esc(ex.name)} <em class="tag">${esc(ex.muscle)}</em></h3><button type="button" class="link" data-act="rm-ex">Remove</button></div>
+   <div class="between"><h3>${imgOf(ex.exercise_id)}${esc(ex.name)} <em class="tag">${esc(ex.muscle)}</em></h3><button type="button" class="link" data-act="rm-ex">Remove</button></div>
    ${W.lasts[ex.exercise_id]?`<p class="hint">Last time: ${esc(W.lasts[ex.exercise_id])} (${W.wl}×reps)</p>`:''}
    <div class="set-row head"><span>Set</span><span>${W.wl}</span><span>Reps</span><span>Rest (s)</span><span></span><span></span></div>
    ${ex.sets.map((s,j)=>`<div class="set-row" data-j="${j}"><span>${j+1}</span>
@@ -35,7 +35,7 @@ $('t-add').onclick=()=>{left+=30;show();};$('t-stop').onclick=()=>{clearInterval
 const dlg=$('picker'),pq=$('pick-q'),pl=$('pick-list'),pg=$('pick-groups');let grp='';
 const groups=[...new Set(W.exercises.map(e=>e.muscle))];
 function pick(){const q=pq.value.toLowerCase();pg.innerHTML=['All',...groups].map(g=>`<button type="button" class="chip ${(g==='All'?'':g)===grp?'on':''}" data-g="${g}">${g}</button>`).join('');
-  pl.innerHTML=W.exercises.filter(e=>(!grp||e.muscle===grp)&&e.name.toLowerCase().includes(q)).map(e=>`<li data-id="${e.id}"><a><b>${esc(e.name)}</b><span>${esc(e.muscle)} · ${esc(e.equipment||'')}</span></a></li>`).join('')||'<li class="muted">No matches.</li>';}
+  pl.innerHTML=W.exercises.filter(e=>(!grp||e.muscle===grp)&&e.name.toLowerCase().includes(q)).map(e=>`<li data-id="${e.id}">${e.image?`<img class="ex-thumb" src="${esc(e.image)}" alt="">`:''}<a><b>${esc(e.name)}</b><span>${esc(e.muscle)} · ${esc(e.equipment||'')}</span></a></li>`).join('')||'<li class="muted">No matches.</li>';}
 $('add-ex').onclick=()=>{pq.value='';grp='';pick();dlg.showModal();pq.focus();};
 dlg.querySelector('[data-dlg-close]').onclick=()=>dlg.close();pq.addEventListener('input',pick);
 pg.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){grp=b.dataset.g==='All'?'':b.dataset.g;pick();}});

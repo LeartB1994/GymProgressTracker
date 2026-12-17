@@ -20,6 +20,7 @@
   <nav>
     {% set nav = [('main.dashboard','Dashboard'),('main.workout_new','Log workout'),('main.workouts','History'),('main.calendar_view','Calendar'),('main.progress','Progress'),('main.exercises','Exercises'),('main.measurements','Measurements'),('main.goals','Goals'),('main.achievements','Achievements'),('main.profile_page','Profile')] %}
     {% for ep, label in nav %}<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep }}">{{ label }}</a>{% endfor %}
+    {% if ai_enabled %}<a href="{{ url_for('coach.page') }}" class="{{ 'on' if request.blueprint == 'coach' }}">AI Coach</a>{% endif %}
     {% if current_user.is_admin %}<a href="{{ url_for('admin.index') }}" class="{{ 'on' if request.blueprint == 'admin' }}">Admin</a>{% endif %}
   </nav>
   <div class="side-foot">

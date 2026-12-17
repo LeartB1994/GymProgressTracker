@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}AI Coach{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>AI Coach</h1><p class="muted">Ask for an analysis of your own training. It reads your logged numbers and answers with specifics.</p></div></header>
+{% if not enabled %}<div class="card empty"><h2>The AI coach isn't available yet</h2><p class="muted">It hasn't been switched on for this site. Check back later.</p></div>
+{% else %}
+<div class="cols wide-l"><div>
+<section class="card"><h3>What do you want to know?</h3>
+<div class="chips" id="focus">{% for k, l in focus %}<button type="button" class="chip" data-f="{{ k }}" aria-pressed="false">{{ l }}</button>{% endfor %}</div>
+<label class="field">Or ask your own question (optional)<textarea class="input" id="q" rows="3" maxlength="500" placeholder="e.g. Why is my bench stuck, and what should I change?"></textarea></label>
+<p class="muted hint">Don't include personal details like your name or contact info in your question.</p>
+<div class="grid2"><label class="field">Look back<select class="input" id="period"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">6 months</option></select></label></div>
+{% if not consented %}<label class="check" style="margin:.4rem 0 1rem;align-items:flex-start"><input type="checkbox" id="consent" style="margin-top:.3rem"><span>I agree that a summary of my training numbers (no name, email or username) is sent to Anthropic's Claude API to generate the analysis. I can withdraw this anytime.</span></label>{% endif %}
+<div class="row"><button class="btn" id="go">Analyse my training</button><span class="muted" id="left">{{ remaining }} of {{ limit }} reports left today</span></div>
+<div id="err" class="toast error" style="position:static;margin-top:1rem" hidden></div></section>
+<section class="card" id="result" hidden><div class="between"><h3>Your analysis</h3><a id="perma" href="#">Open saved report</a></div><div class="md" id="out"></div>
+<p class="muted hint">AI-generated from your logged data. It isn't medical advice. For pain or injury, see a qualified professional.</p></section>
+<p class="muted hint">You need at least {{ min_workouts }} workouts in the chosen period.</p></div>
+<aside class="card"><h3>Past reports</h3>
+{% if reports %}<ul class="list">{% for r in reports %}<li><a href="{{ url_for('coach.report', rid=r.id) }}"><b>{{ r.created_at.strftime('%b %d, %Y') }}</b><span>{% if r.focus %}{{ r.focus.split(',')|map('replace','_',' ')|map('capitalize')|join(', ') }}{% else %}Your question{% endif %} · {{ r.period_days }}d</span></a></li>{% endfor %}</ul>
+{% else %}<p class="muted">Reports you generate are saved here.</p>{% endif %}
+{% if consented %}<form method="post" action="{{ url_for('coach.withdraw') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Withdraw AI consent</button></form>{% endif %}</aside></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if enabled %}<script src="{{ url_for('static', filename='js/coach.js') }}"></script><script>Coach.init({url:"{{ url_for('coach.analyze') }}", needConsent:{{ 'false' if consented else 'true' }}});</script>{% endif %}{% endblock %}

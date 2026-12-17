@@ -1,6 +1,8 @@
 {% extends "base.html" %}{% block title %}{{ ex.name }}{% endblock %}
 {% block content %}
-<header class="page-head"><div><h1>{{ ex.name }}</h1><p class="muted">{{ ex.muscle_group }} · {{ ex.equipment }}</p></div><a class="btn ghost" href="{{ url_for('main.exercises') }}">Back to library</a></header>
+<header class="page-head"><div class="row" style="align-items:flex-start">{% if ex.image %}<img class="ex-thumb big" src="{{ ex_img(ex) }}" alt="{{ ex.name }}">{% endif %}<div><h1>{{ ex.name }}</h1><p class="muted">{{ ex.muscle_group }} · {{ ex.equipment }}</p>
+{% if ex.link_url %}<a class="btn" href="{{ ex.link_url }}" target="_blank" rel="noopener noreferrer nofollow">Watch how it's done</a>{% endif %}</div></div>
+<div class="row">{% if ex.user_id == current_user.id %}<a class="btn ghost" href="{{ url_for('main.exercise_edit', eid=ex.id) }}">Edit</a>{% elif current_user.is_admin and not ex.user_id %}<a class="btn ghost" href="{{ url_for('admin.exercise_edit', eid=ex.id) }}">Edit (admin)</a>{% endif %}<a class="btn ghost" href="{{ url_for('main.exercises') }}">Back to library</a></div></header>
 {% if ex.instructions %}<div class="card"><h3>How to do it</h3><p>{{ ex.instructions }}</p></div>{% endif %}
 <div class="card"><h3>Your history</h3>
 {% if best %}<p>Best lift: <b>{{ best.w|dw }} {{ wl }} × {{ best.reps }}</b> on {{ best.date.strftime('%b %d, %Y') }}.</p>{% endif %}

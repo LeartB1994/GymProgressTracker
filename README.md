@@ -60,6 +60,18 @@ Profile pictures are saved to `app/static/uploads/` (the folder must be writable
   (`pip install Flask-Migrate`, `Migrate(app, db)` in `create_app`), then `flask db init && flask db migrate && flask db upgrade`.
 - Back up SQLite by copying `instance/setwise.db`; back up MySQL with `mysqldump` from the PythonAnywhere console.
 
+## Exercise images and how-to links
+Any exercise can have a small image (uploaded PNG/JPG/WebP, decoded and resized to a <=320px JPEG) and an optional http/https how-to link (for example a MuscleWiki page),
+shown on the library, exercise page and workout picker. Users edit their own custom exercises; admins edit built-in ones at **Admin > Built-in exercises**.
+Images are uploads only (no hotlinking other sites). Files live in `app/static/uploads/exercises/`; back that folder up with the database. After updating run `pip install -r requirements.txt` (adds Pillow).
+
+## AI coach (optional, off until you add a key)
+Users pick what they want analysed (strengths, weaknesses, plateaus, muscle balance, consistency, next week's plan, or their own question) and get a report based on their own logged data.
+- Set `ANTHROPIC_API_KEY` (from console.anthropic.com, needs billing). Locally: `$env:ANTHROPIC_API_KEY="..."` before `flask run`. On PythonAnywhere: add `os.environ["ANTHROPIC_API_KEY"] = "..."` to the WSGI file. Without a key the feature and its menu link stay hidden.
+- Optional: `AI_MODEL` (default `claude-sonnet-5-5`), `AI_DAILY_LIMIT` (reports per user per day, default 5), `AI_GLOBAL_DAILY_LIMIT` (all users, default 200) to cap spend.
+- Privacy: users must tick a consent box first. The summary sent contains training numbers, experience level and goal, never name, username or email. Reports are saved per user (they can delete them) and admins cannot read them.
+- PythonAnywhere: free accounts can only reach sites on PythonAnywhere's allowlist, so check that `api.anthropic.com` is allowed (or request it) or use a paid account, which has unrestricted internet.
+
 ## Admin
 Create the first admin from the command line (you are prompted for the password; nothing is hardcoded):
 ```bash

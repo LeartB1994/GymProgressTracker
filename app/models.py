@@ -21,6 +21,7 @@ class User(UserMixin, db.Model):
     goals = db.relationship("Goal", backref="user", cascade="all, delete-orphan")
     custom_exercises = db.relationship("Exercise", backref="owner", cascade="all, delete-orphan")
     earned = db.relationship("UserAchievement", backref="user", cascade="all, delete-orphan")
+    reports = db.relationship("CoachReport", backref="user", cascade="all, delete-orphan")
 
     def set_password(self, pw):
         self.password_hash = generate_password_hash(pw)
@@ -48,6 +49,7 @@ class Profile(db.Model):
     weekly_target = db.Column(db.Integer, default=3, nullable=False)
     avatar = db.Column(db.String(80))
     onboarded = db.Column(db.Boolean, default=False, nullable=False)
+    ai_consent_at = db.Column(db.DateTime)
 
 
 class Exercise(db.Model):
@@ -59,6 +61,8 @@ class Exercise(db.Model):
     muscle_group = db.Column(db.String(20), nullable=False, index=True)
     equipment = db.Column(db.String(40), default="Bodyweight")
     instructions = db.Column(db.Text)
+    image = db.Column(db.String(80))       # small thumbnail in static/uploads/exercises/
+    link_url = db.Column(db.String(300))   # optional how-to link (http/https only)
 
 
 class Workout(db.Model):
@@ -142,3 +146,17 @@ class UserAchievement(db.Model):
     achievement_id = db.Column(db.Integer, db.ForeignKey("achievements.id"), nullable=False)
     earned_at = db.Column(db.DateTime, default=datetime.utcnow)
     achievement = db.relationship("Achievement")
+
+
+class CoachReport(db.Model):
+    __tablename__ = "coach_reports"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+    period_days = db.Column(db.Integer, nullable=False)
+    focus = db.Column(db.String(200), nullable=False, default="")
+    question = db.Column(db.String(500))
+    response = db.Column(db.Text, nullable=False)
+    model = db.Column(db.String(60))
+    input_tokens = db.Column(db.Integer)
+    output_tokens = db.Column(db.Integer)

@@ -3,12 +3,17 @@
 <header class="page-head"><h1>Exercise library</h1></header>
 <form class="row search" method="get"><input class="input" name="q" placeholder="Search name or equipment" value="{{ s }}"><select class="input" name="group"><option value="">All muscle groups</option>{% for x in groups %}<option {{ 'selected' if x == g }}>{{ x }}</option>{% endfor %}</select><label class="check"><input type="checkbox" name="mine" value="1" {{ 'checked' if request.args.get('mine') }}> My exercises</label><button class="btn ghost">Filter</button></form>
 <div class="cols wide-l"><div>
-{% if items %}<div class="ex-grid">{% for e in items %}<div class="card ex"><a href="{{ url_for('main.exercise_detail', eid=e.id) }}"><b>{{ e.name }}</b></a><span class="muted">{{ e.muscle_group }} · {{ e.equipment }}</span>
-{% if e.user_id %}<em class="tag">Custom</em><form method="post" action="{{ url_for('main.exercise_delete', eid=e.id) }}" class="inline" data-confirm="Delete {{ e.name }}?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Delete</button></form>{% endif %}</div>{% endfor %}</div>
+{% if items %}<div class="ex-grid">{% for e in items %}<div class="card ex">
+<div class="ex-row">{% if e.image %}<img class="ex-thumb" src="{{ ex_img(e) }}" alt="" loading="lazy">{% else %}<span class="ex-thumb ph" aria-hidden="true">{{ e.name[:1] }}</span>{% endif %}
+<div><a href="{{ url_for('main.exercise_detail', eid=e.id) }}"><b>{{ e.name }}</b></a><br><span class="muted">{{ e.muscle_group }} · {{ e.equipment }}</span></div></div>
+<div class="row wrap">{% if e.link_url %}<a class="chip" href="{{ e.link_url }}" target="_blank" rel="noopener noreferrer nofollow">How to do it</a>{% endif %}
+{% if e.user_id %}<em class="tag">Custom</em><a href="{{ url_for('main.exercise_edit', eid=e.id) }}">Edit</a><form method="post" action="{{ url_for('main.exercise_delete', eid=e.id) }}" class="inline" data-confirm="Delete {{ e.name }}?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Delete</button></form>{% endif %}</div></div>{% endfor %}</div>
 {% else %}<div class="card empty"><h2>No exercises match</h2><p class="muted">Try a different search or add your own.</p></div>{% endif %}</div>
-<aside class="card"><h3>Add a custom exercise</h3><form method="post" action="{{ url_for('main.exercise_new') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<aside class="card"><h3>Add a custom exercise</h3><form method="post" enctype="multipart/form-data" action="{{ url_for('main.exercise_new') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <label class="field">Name<input class="input" name="name" required maxlength="80"></label>
 <label class="field">Muscle group<select class="input" name="muscle_group">{% for x in groups %}<option>{{ x }}</option>{% endfor %}</select></label>
 <label class="field">Equipment<input class="input" name="equipment" maxlength="40" placeholder="Barbell, Dumbbell, Cable…"></label>
-<label class="field">Instructions<textarea class="input" name="instructions" rows="3" maxlength="2000"></textarea></label><button class="btn block">Add exercise</button></form></aside></div>
+<label class="field">Instructions<textarea class="input" name="instructions" rows="3" maxlength="2000"></textarea></label>
+<label class="field">How-to link (optional)<input class="input" type="url" name="link_url" maxlength="300" placeholder="https://musclewiki.com/..."></label>
+<label class="field">Image (optional)<input class="input" type="file" name="image" accept="image/png,image/jpeg,image/webp"></label><button class="btn block">Add exercise</button></form></aside></div>
 {% endblock %}

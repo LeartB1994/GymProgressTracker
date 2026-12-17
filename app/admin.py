@@ -7,7 +7,8 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_required, current_user
 from sqlalchemy import func, or_, and_
 from . import db
-from .models import User, Workout
+from .models import User, Workout, Exercise
+from . import exercise_media as M
 from . import services as S
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -178,9 +179,12 @@ def delete_user(uid):
         flash("Type the exact username to confirm the deletion.", "error")
     else:
         avatar = u.profile.avatar if u.profile else None
+        ex_images = [e.image for e in u.custom_exercises if e.image]
         name = u.username
         db.session.delete(u)
         db.session.commit()
+        for img in ex_images:
+            M.delete_image(img)
         if avatar:
             try:
                 os.remove(os.path.join(current_app.static_folder, "uploads", avatar))
@@ -239,3 +243,38 @@ def user_progress(uid):
         data = S.progress_data(uid, days, ex, "metric")
     data["selected"] = ex
     return jsonify(data)
+
+
+# ---------- built-in exercise library (images, how-to links, instructions) ----------
+@admin_bp.route("/exercises")
+@admin_required
+def exercises_list():
+    q = request.args.get("q", "").strip()
+    g = request.args.get("group", "")
+    query = Exercise.query.filter(Exercise.user_id.is_(None))
+    if g in S.GROUPS:
+        query = query.filter_by(muscle_group=g)
+    if q:
+        query = query.filter(Exercise.name.ilike("%" + q + "%"))
+    items = query.order_by(Exercise.muscle_group, Exercise.name).all()
+    return render_template("admin_exercises.html", items=items, groups=S.GROUPS, q=q, g=g,
+                           with_image=sum(1 for e in items if e.image), with_link=sum(1 for e in items if e.link_url))
+
+
+@admin_bp.route("/exercises/<int:eid>/edit", methods=["GET", "POST"])
+@admin_required
+def exercise_edit(eid):
+    ex = db.session.get(Exercise, eid)
+    if ex is None or ex.user_id is not None:
+        abort(404)  # only built-in exercises are edited here; users manage their own
+    if request.method == "POST":
+        err = M.apply_form(ex, request.form, request.files, None)
+        if err:
+            flash(err, "error")
+            db.session.rollback()
+        else:
+            db.session.commit()
+            flash("%s updated." % ex.name, "ok")
+            return redirect(url_for("admin.exercises_list", group=ex.muscle_group))
+    return render_template("exercise_form.html", ex=ex, groups=S.GROUPS, action=url_for("admin.exercise_edit", eid=ex.id),
+                           back=url_for("admin.exercises_list"), admin=True)
