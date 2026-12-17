@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Measurements{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Body measurements</h1><a class="btn ghost" href="{{ url_for('main.export', kind='measurements') }}">Export CSV</a></header>
+<section class="card"><h3>Add an entry</h3><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="grid4"><label class="field">Date<input class="input" type="date" name="date" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}" required></label>
+{% for col, label, kind in measures %}<label class="field">{{ label }} ({{ wl if kind == 'w' else ('%' if kind == '%' else ll) }})<input class="input" type="number" step="0.1" min="0" name="{{ col }}"></label>{% endfor %}</div>
+<p class="muted">Fill in only what you measured. Empty fields are left out.</p><button class="btn">Save entry</button></form></section>
+{% if series %}<section class="cols">{% for col, s in series.items() %}<div class="card"><h3>{{ s.label }}</h3><div class="chart sm"><canvas id="m-{{ col }}"></canvas></div></div>{% endfor %}</section>
+<section class="card"><h3>History</h3><div class="scroll"><table class="tbl"><thead><tr><th>Date</th>{% for col, label, kind in measures %}<th>{{ label }}</th>{% endfor %}<th></th></tr></thead><tbody>
+{% for m in ms %}<tr><td>{{ m.date.strftime('%b %d, %Y') }}</td><td>{{ m.weight_kg|dw }}</td>{% for col in ['chest_cm','waist_cm','hips_cm','arms_cm','thighs_cm','calves_cm'] %}<td>{{ m[col]|dl }}</td>{% endfor %}<td>{{ m.body_fat if m.body_fat is not none else '–' }}</td>
+<td><form method="post" action="{{ url_for('main.measurement_delete', mid=m.id) }}" class="inline" data-confirm="Delete this entry?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Delete</button></form></td></tr>{% endfor %}</tbody></table></div></section>
+{% else %}<section class="card empty"><h2>No measurements yet</h2><p class="muted">Add your first entry above to start your trend lines.</p></section>{% endif %}
+{% endblock %}
+{% block scripts %}{% if series %}<script>{% for col, s in series.items() %}Setwise.line('m-{{ col }}', {{ s.labels|tojson }}, [{label: {{ s.label|tojson }}, data: {{ s.data|tojson }}}]);
+{% endfor %}</script>{% endif %}{% endblock %}

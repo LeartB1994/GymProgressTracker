@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>{{ profile.display_name }}'s training</h1><p class="muted">{{ week_count }} of {{ profile.weekly_target }} sessions this week</p></div><a class="btn" href="{{ url_for('main.workout_new') }}">Log workout</a></header>
+
+<section class="hero card">
+  <div class="ring-wrap">
+    <svg viewBox="0 0 120 120" class="ring" role="img" aria-label="{{ week_count }} of {{ profile.weekly_target }} sessions"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rf" style="stroke-dasharray: {{ (326.7 * ring)|round(1) }} 326.7"/></svg>
+    <div class="ring-n"><b>{{ week_count }}</b><span>of {{ profile.weekly_target }}</span></div>
+  </div>
+  <div class="hero-main">
+    <h2>The log</h2>
+    <p class="muted">Your last 12 weeks. Each square is a day; darker means more sessions.</p>
+    <div class="heat" role="img" aria-label="Training heatmap, last 12 weeks">
+      {% for wk in grid %}<div>{% for c in wk %}<i class="h{{ 3 if c.n > 2 else c.n }}{{ ' fut' if c.future }}" title="{{ c.d.strftime('%b %d') }}: {{ c.n }} workout{{ '' if c.n == 1 else 's' }}"></i>{% endfor %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="card stat"><span>Workouts</span><b>{{ total_workouts }}</b><small>{{ month_workouts }} this month</small></div>
+  <div class="card stat"><span>Total volume</span><b>{{ total_volume|vol }}</b><small>{{ wl }} · {{ month_volume|vol }} this month</small></div>
+  <div class="card stat"><span>Current streak</span><b>{{ streak }}</b><small>day{{ '' if streak == 1 else 's' }} · best {{ longest }}</small></div>
+  <div class="card stat"><span>Body weight</span><b>{{ latest_weight.weight_kg|dw if latest_weight else '–' }}</b><small>{% if latest_weight %}{{ wl }} · {{ latest_weight.date.strftime('%b %d') }}{% else %}<a href="{{ url_for('main.measurements') }}">Add a weigh-in</a>{% endif %}</small></div>
+</section>
+
+{% if total_workouts == 0 %}
+<section class="card empty"><h2>Your dashboard starts with your first workout</h2><p class="muted">Log a session and your volume, records and streak appear here. Nothing is pre-filled.</p><a class="btn" href="{{ url_for('main.workout_new') }}">Log your first workout</a></section>
+{% else %}
+<section class="cols">
+  <div class="card"><h3>Weekly volume ({{ wl }})</h3><div class="chart"><canvas id="wv"></canvas></div></div>
+  <div class="card"><h3>Muscle focus, last 30 days</h3>
+    {% if muscle30 %}<ul class="bars">{% for g, n in muscle30 %}<li><span>{{ g }}</span><i style="--w: {{ (n / muscle30[0][1] * 100)|round }}%"></i><em>{{ n }} sets</em></li>{% endfor %}</ul>{% else %}<p class="muted">No sets in the last 30 days.</p>{% endif %}</div>
+</section>
+{% if tips %}<section class="card tips"><h3>Insights</h3><ul>{% for t in tips %}<li>{{ t }}</li>{% endfor %}</ul></section>{% endif %}
+<section class="cols">
+  <div class="card"><h3>Personal records</h3>
+    {% if prs %}<ul class="list">{% for b in prs %}<li><a href="{{ url_for('main.workout_view', wid=b.wid) }}"><b>{{ b.ex }}</b><span>{{ b.w|dw }} {{ wl }} × {{ b.reps }}</span></a><small>{{ b.date.strftime('%b %d, %Y') }}</small></li>{% endfor %}</ul>{% else %}<p class="muted">Add weight to your sets to start tracking records.</p>{% endif %}</div>
+  <div class="card"><h3>Recent workouts</h3>
+    <ul class="list">{% for w in recent %}{% set t = totals(w) %}<li><a href="{{ url_for('main.workout_view', wid=w.id) }}"><b>{{ w.name }}</b><span>{{ t.volume|vol }} {{ wl }} · {{ t.sets }} sets</span></a><small>{{ w.date.strftime('%b %d, %Y') }}</small></li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+<section class="card"><div class="between"><h3>Goals in progress</h3><a href="{{ url_for('main.goals') }}">Manage</a></div>
+  {% if goals %}{% for g, p in goals %}{% include "_goal.html" %}{% endfor %}{% else %}<p class="muted">No active goals. <a href="{{ url_for('main.goals') }}">Set one</a> to track it here.</p>{% endif %}</section>
+{% endblock %}
+{% block scripts %}{% if total_workouts %}<script>
+Setwise.bar('wv', {{ weekly_vol|map(attribute=0)|list|tojson }}, {{ weekly_vol|map(attribute=1)|list|tojson }}, '{{ wl }}');
+</script>{% endif %}{% endblock %}

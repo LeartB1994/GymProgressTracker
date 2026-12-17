@@ -1,0 +1,6 @@
+{% set unit = wl if g.kind in ('weight','lift') else ('days' if g.kind == 'streak' else 'workouts') %}
+<div class="goal {{ 'done' if g.achieved_at }}">
+  <div class="between"><b>{% if g.kind == 'weight' %}Reach {{ g.target|dw }} {{ wl }} body weight{% elif g.kind == 'lift' %}{{ g.exercise.name }}: {{ g.target|dw }} {{ wl }}{% elif g.kind == 'workouts' %}Complete {{ g.target|num }} workouts{% elif g.kind == 'weekly' %}Train {{ g.target|num }}× per week{% else %}{{ g.target|num }}-day streak{% endif %}</b>
+  <span>{% if g.achieved_at %}Done {{ g.achieved_at.strftime('%b %d') }}{% elif p.current is none %}No data yet{% else %}{{ (p.current|dw if g.kind in ('weight','lift') else p.current|num) }} / {{ (g.target|dw if g.kind in ('weight','lift') else g.target|num) }} {{ unit }}{% endif %}</span></div>
+  <div class="meter"><i style="width: {{ p.pct|round }}%"></i></div>
+</div>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}{{ 'Create account' if mode == 'register' else 'Log in' }}{% endblock %}
+{% block content %}
+<div class="auth card">
+  <a class="brand" href="/"><span class="mark"></span>Setwise</a>
+  <h1>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {% for f in form if f.widget.input_type != 'hidden' %}
+    <label class="field">{{ f.label.text }}{{ f(class_='input', autocomplete=('username' if f.name in ('username','identifier') else ('email' if f.name=='email' else ('current-password' if mode=='login' else 'new-password')))) }}
+      {% for e in f.errors %}<small class="err">{{ e }}</small>{% endfor %}</label>
+    {% endfor %}
+    <button class="btn block">{{ 'Create account' if mode == 'register' else 'Log in' }}</button>
+  </form>
+  <p class="muted">{% if mode == 'register' %}Already have an account? <a href="{{ url_for('main.login') }}">Log in</a>{% else %}New here? <a href="{{ url_for('main.register') }}">Create an account</a>{% endif %}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Goals{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Goals</h1></header>
+<div class="cols wide-l"><div>
+{% if items %}{% for g, p in items %}<div class="card">{% include "_goal.html" %}<form method="post" action="{{ url_for('main.goal_delete', gid=g.id) }}" class="inline" data-confirm="Remove this goal?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Remove</button></form></div>{% endfor %}
+{% else %}<div class="card empty"><h2>No goals yet</h2><p class="muted">Pick a target on the right. Progress is calculated from your logged workouts and measurements.</p></div>{% endif %}</div>
+<aside class="card"><h3>New goal</h3><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="field">Goal type<select class="input" name="kind" id="g-kind"><option value="weight">Reach a body weight</option><option value="lift">Lift a target weight</option><option value="workouts">Complete a number of workouts</option><option value="weekly">Train X times per week</option><option value="streak">Reach a day streak</option></select></label>
+<label class="field" id="g-ex" hidden>Exercise<select class="input" name="exercise_id">{% for e in exercises %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}</select></label>
+<label class="field"><span id="g-label">Target ({{ wl }})</span><input class="input" type="number" step="0.1" min="0.1" name="target" required></label><button class="btn block">Add goal</button></form></aside></div>
+{% endblock %}
+{% block scripts %}<script>
+const k=document.getElementById('g-kind'),ex=document.getElementById('g-ex'),lb=document.getElementById('g-label');
+const L={weight:'Target body weight ({{ wl }})',lift:'Target weight ({{ wl }})',workouts:'Number of workouts',weekly:'Sessions per week',streak:'Days in a row'};
+function upd(){ex.hidden=k.value!=='lift';lb.textContent=L[k.value];}k.addEventListener('change',upd);upd();
+</script>{% endblock %}

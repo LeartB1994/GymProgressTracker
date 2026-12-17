@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Progress{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Progress</h1><div class="seg" id="ranges">{% for k, l in ranges %}<button type="button" data-r="{{ k }}" class="{{ 'on' if k == '30' }}">{{ l }}</button>{% endfor %}</div></header>
+<div id="empty" class="card empty" hidden><h2>Nothing to chart yet</h2><p class="muted">Log a workout or a weigh-in and your trends appear here.</p><a class="btn" href="{{ url_for('main.workout_new') }}">Log a workout</a></div>
+<section class="card" id="cmp"><h3>This period vs the one before</h3><div class="cmp" id="cmp-grid"></div><p class="muted" id="cmp-note"></p></section>
+<section class="cols"><div class="card"><h3>Training volume ({{ wl }})</h3><div class="chart"><canvas id="c-vol"></canvas></div></div><div class="card"><h3>Workouts per week</h3><div class="chart"><canvas id="c-freq"></canvas></div></div></section>
+<section class="card"><div class="between"><h3>Strength progression</h3><select class="input auto" id="ex-sel"></select></div><div class="chart tall"><canvas id="c-str"></canvas></div><p class="muted">Top set weight and estimated one-rep max (Epley formula) per session.</p></section>
+<section class="cols"><div class="card"><h3>Muscle group split (sets)</h3><div class="chart"><canvas id="c-mus"></canvas></div></div><div class="card"><h3>Body weight ({{ wl }})</h3><div class="chart"><canvas id="c-bw"></canvas></div></div></section>
+<section class="card"><h3>Personal records timeline</h3><ul class="list" id="pr-list"></ul></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/progress.js') }}"></script><script>Progress.init('{{ url_for("main.api_progress") }}', '{{ wl }}');</script>{% endblock %}

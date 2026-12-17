@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Calendar{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ first.strftime('%B %Y') }}</h1><div class="row"><a class="btn ghost" href="{{ url_for('main.calendar_view', m=prv.strftime('%Y-%m')) }}">Previous</a><a class="btn ghost" href="{{ url_for('main.calendar_view') }}">Today</a><a class="btn ghost" href="{{ url_for('main.calendar_view', m=nxt.strftime('%Y-%m')) }}">Next</a></div></header>
+<div class="card"><div class="cal">{% for d in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<div class="cal-h">{{ d }}</div>{% endfor %}
+{% for wk in weeks %}{% for d in wk %}{% set ws = by.get(d, []) %}<div class="cal-d {{ 'out' if d.month != first.month }} {{ 'today' if d == today }} {{ 'has' if ws }}"><span>{{ d.day }}</span>{% for w in ws %}<a href="{{ url_for('main.workout_view', wid=w.id) }}">{{ w.name }}</a>{% endfor %}</div>{% endfor %}{% endfor %}</div></div>
+{% endblock %}

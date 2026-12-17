@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Setwise{% endblock %} · Setwise</title>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if current_user.is_authenticated and profile.onboarded %}
+<aside class="side">
+  <a class="brand" href="{{ url_for('main.dashboard') }}"><span class="mark"></span>Setwise</a>
+  <nav>
+    {% set nav = [('main.dashboard','Dashboard'),('main.workout_new','Log workout'),('main.workouts','History'),('main.calendar_view','Calendar'),('main.progress','Progress'),('main.exercises','Exercises'),('main.measurements','Measurements'),('main.goals','Goals'),('main.achievements','Achievements'),('main.profile_page','Profile')] %}
+    {% for ep, label in nav %}<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep }}">{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="side-foot">
+    <div class="me">{% if profile.avatar %}<img src="{{ url_for('static', filename='uploads/' ~ profile.avatar) }}" alt="">{% else %}<span class="av">{{ profile.display_name[:1]|upper }}</span>{% endif %}<span>{{ profile.display_name }}</span></div>
+    <form method="post" action="{{ url_for('main.theme') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.path }}"><button class="link">{{ 'Light' if theme == 'dark' else 'Dark' }} mode</button></form>
+    <form method="post" action="{{ url_for('main.logout') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Log out</button></form>
+  </div>
+</aside>
+<main class="main">
+{% else %}<main class="plain">{% endif %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    <div class="toasts">{% for cat, m in msgs if cat != 'achievement' %}<div class="toast {{ cat }}">{{ m }}</div>{% endfor %}</div>
+    {% for cat, m in msgs if cat == 'achievement' %}{% set p = m.split('|') %}
+    <div class="celebrate" role="dialog" aria-label="Achievement unlocked"><div class="medal"><span>{{ p[0] }}</span></div><h2>{{ p[1] }}</h2><p>{{ p[2] }}</p><button class="btn" data-close>Keep going</button></div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% if current_user.is_authenticated and profile.onboarded %}
+<nav class="tabbar">{% for ep, label in [('main.dashboard','Home'),('main.workout_new','Log'),('main.progress','Progress'),('main.goals','Goals'),('main.profile_page','More')] %}<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep }}">{{ label }}</a>{% endfor %}</nav>
+{% endif %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

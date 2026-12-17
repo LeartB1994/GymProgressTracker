@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Profile{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Profile & settings</h1></header>
+<div class="cols"><section class="card"><h3>Your profile</h3><form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="field">Profile picture<input class="input" type="file" name="avatar" accept="image/png,image/jpeg,image/webp"></label>
+<label class="field">Display name<input class="input" name="display_name" value="{{ profile.display_name }}" required maxlength="60"></label>
+<div class="grid2"><label class="field">Units<select class="input" name="units"><option value="metric" {{ 'selected' if profile.units == 'metric' }}>Metric (kg, cm)</option><option value="imperial" {{ 'selected' if profile.units == 'imperial' }}>Imperial (lb, in)</option></select></label>
+<label class="field">Training days per week<input class="input" type="number" min="1" max="7" name="weekly_target" value="{{ profile.weekly_target }}"></label>
+<label class="field">Age<input class="input" type="number" min="10" max="100" name="age" value="{{ profile.age or '' }}"></label>
+<label class="field">Height ({{ ll }})<input class="input" type="number" step="0.1" name="height" value="{{ profile.height_cm|dl if profile.height_cm else '' }}"></label>
+<label class="field">Experience<select class="input" name="experience"><option value="">Prefer not to say</option>{% for x in ['Beginner','Intermediate','Advanced'] %}<option {{ 'selected' if profile.experience == x }}>{{ x }}</option>{% endfor %}</select></label>
+<label class="field">Main goal<select class="input" name="goal_text"><option value="">Not sure yet</option>{% for x in ['Build muscle','Get stronger','Lose fat','Stay consistent'] %}<option {{ 'selected' if profile.goal_text == x }}>{{ x }}</option>{% endfor %}</select></label></div>
+<button class="btn">Save profile</button></form></section>
+<section><div class="card"><h3>Change password</h3><form method="post"><input type="hidden" name="form" value="password">{{ pw.hidden_tag() }}
+{% for f in [pw.current, pw.new, pw.confirm] %}<label class="field">{{ f.label.text }}{{ f(class_='input', autocomplete='new-password') }}{% for e in f.errors %}<small class="err">{{ e }}</small>{% endfor %}</label>{% endfor %}<button class="btn">Change password</button></form></div>
+<div class="card"><h3>Your data</h3><p class="muted">Download everything you've logged as CSV.</p><div class="row"><a class="btn ghost" href="{{ url_for('main.export', kind='workouts') }}">Workouts</a><a class="btn ghost" href="{{ url_for('main.export', kind='measurements') }}">Measurements</a></div></div></section></div>
+{% endblock %}

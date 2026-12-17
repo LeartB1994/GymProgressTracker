@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Achievements{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Achievements</h1><p class="muted">{{ earned|length }} of {{ items|length }} earned</p></div></header>
+<div class="badges">{% for a in items %}<div class="card badge {{ 'got' if a.id in earned }}"><div class="medal sm"><span>{{ a.icon }}</span></div><b>{{ a.name }}</b><p class="muted">{{ a.description }}</p><small>{{ ('Earned ' ~ earned[a.id].strftime('%b %d, %Y')) if a.id in earned else 'Locked' }}</small></div>{% endfor %}</div>
+{% endblock %}

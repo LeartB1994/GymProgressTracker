@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit workout' if wid else 'Log workout' }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>{{ 'Edit workout' if wid else 'Log workout' }}</h1>{% if src %}<p class="muted">Copied from "{{ src.name }}". Adjust the numbers, then save.</p>{% endif %}</div><div class="row"><a class="btn ghost" href="{{ url_for('main.workout_view', wid=wid) if wid else url_for('main.workouts') }}">Cancel</a><button class="btn" id="save">Save workout</button></div></header>
+{% if not wid and not src and (templates or last) %}
+<section class="card"><h3>Start from</h3><div class="row wrap">{% for t in templates %}<a class="chip" href="{{ url_for('main.workout_new', **{'from': t.id}) }}">{{ t.name }}</a>{% endfor %}{% if last %}<a class="chip" href="{{ url_for('main.workout_new', **{'from': last.id}) }}">Repeat last: {{ last.name }}</a>{% endif %}</div></section>{% endif %}
+<div id="err" class="toast error" hidden></div>
+<section class="card"><div class="grid3">
+  <label class="field">Name<input class="input" id="w-name" maxlength="80" placeholder="Push day"></label>
+  <label class="field">Date<input class="input" type="date" id="w-date"></label>
+  <label class="field">Duration (min)<input class="input" type="number" id="w-dur" min="0" max="1440" placeholder="Auto from timer"></label></div>
+  <label class="field">Notes<textarea class="input" id="w-notes" rows="2" maxlength="2000" placeholder="How did it feel?"></textarea></label></section>
+<div id="ex-list"></div>
+<button class="btn ghost block" id="add-ex" type="button">Add exercise</button>
+<div class="timer" id="timer" hidden><span id="t-left">0:00</span><span class="muted">rest</span><button class="btn ghost sm" type="button" id="t-add">+30s</button><button class="btn ghost sm" type="button" id="t-stop">Skip</button></div>
+<dialog id="picker"><div class="dlg"><div class="between"><h3>Add exercise</h3><button class="link" type="button" data-dlg-close>Close</button></div>
+<input class="input" id="pick-q" placeholder="Search exercises" autocomplete="off"><div class="chips" id="pick-groups"></div><ul class="list pick" id="pick-list"></ul>
+<p class="muted">Can't find it? <a href="{{ url_for('main.exercises') }}">Create a custom exercise</a>, then come back.</p></div></dialog>
+{% endblock %}
+{% block scripts %}
+<script>window.WS = {{ {'data': data, 'exercises': exercises, 'lasts': lasts, 'wl': wl, 'save': (url_for('main.api_save_workout', wid=wid) if wid else url_for('main.api_save_workout')), 'method': ('PUT' if wid else 'POST')}|tojson }};</script>
+<script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}

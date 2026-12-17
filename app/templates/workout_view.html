@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ w.name }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>{{ w.name }}</h1><p class="muted">{{ w.date.strftime('%A, %B %d, %Y') }}{% if w.duration_min %} · {{ w.duration_min }} min{% endif %}</p></div>
+<div class="row"><a class="btn" href="{{ url_for('main.workout_new', **{'from': w.id}) }}">Duplicate</a><a class="btn ghost" href="{{ url_for('main.workout_edit', wid=w.id) }}">Edit</a>
+<form method="post" action="{{ url_for('main.workout_template', wid=w.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">{{ 'Remove template' if w.is_template else 'Save as template' }}</button></form>
+<form method="post" action="{{ url_for('main.workout_delete', wid=w.id) }}" class="inline" data-confirm="Delete this workout? This can't be undone."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger">Delete</button></form></div></header>
+<section class="stats"><div class="card stat"><span>Volume</span><b>{{ t.volume|vol }}</b><small>{{ wl }}</small></div><div class="card stat"><span>Sets</span><b>{{ t.sets }}</b><small>completed</small></div><div class="card stat"><span>Reps</span><b>{{ t.reps }}</b><small>total</small></div><div class="card stat"><span>Exercises</span><b>{{ w.exercises|length }}</b><small>in this session</small></div></section>
+{% if w.notes %}<div class="card"><h3>Notes</h3><p>{{ w.notes }}</p></div>{% endif %}
+{% for we in w.exercises %}<div class="card"><div class="between"><h3><a href="{{ url_for('main.exercise_detail', eid=we.exercise_id) }}">{{ we.exercise.name }}</a> <em class="tag">{{ we.exercise.muscle_group }}</em></h3>
+{% set top = (we.sets|map(attribute='weight_kg')|max) %}{% if top > 0 and best.get(we.exercise_id) and best[we.exercise_id].wid == w.id %}<em class="tag pr">Best lift so far</em>{% endif %}</div>
+<table class="tbl"><thead><tr><th>Set</th><th>Weight ({{ wl }})</th><th>Reps</th><th>Volume</th><th>Rest</th></tr></thead><tbody>
+{% for s in we.sets %}<tr><td>{{ s.set_no }}</td><td>{{ s.weight_kg|dw }}</td><td>{{ s.reps }}</td><td>{{ (s.weight_kg * s.reps)|vol }}</td><td>{{ (s.rest_sec ~ 's') if s.rest_sec else '–' }}</td></tr>{% endfor %}</tbody></table>
+{% if we.notes %}<p class="muted">{{ we.notes }}</p>{% endif %}</div>{% endfor %}
+{% endblock %}

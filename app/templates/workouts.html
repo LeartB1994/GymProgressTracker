@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}History{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Workout history</h1><div class="row"><a class="btn ghost" href="{{ url_for('main.export', kind='workouts') }}">Export CSV</a><a class="btn" href="{{ url_for('main.workout_new') }}">Log workout</a></div></header>
+<form class="row search" method="get"><input class="input" name="q" placeholder="Search by workout name" value="{{ request.args.get('q','') }}"><button class="btn ghost">Search</button></form>
+{% if pg.items %}
+<div class="card"><ul class="list big">{% for w in pg.items %}{% set t = totals(w) %}
+<li><a href="{{ url_for('main.workout_view', wid=w.id) }}"><b>{{ w.name }}{% if w.is_template %} <em class="tag">Template</em>{% endif %}</b><span>{{ w.exercises|length }} exercises · {{ t.sets }} sets · {{ t.volume|vol }} {{ wl }}{% if w.duration_min %} · {{ w.duration_min }} min{% endif %}</span></a><small>{{ w.date.strftime('%a, %b %d, %Y') }}</small></li>{% endfor %}</ul></div>
+<div class="row pager">{% if pg.has_prev %}<a class="btn ghost" href="{{ url_for('main.workouts', page=pg.prev_num, q=request.args.get('q')) }}">Newer</a>{% endif %}{% if pg.has_next %}<a class="btn ghost" href="{{ url_for('main.workouts', page=pg.next_num, q=request.args.get('q')) }}">Older</a>{% endif %}</div>
+{% else %}<div class="card empty"><h2>{{ 'No workouts match that search' if request.args.get('q') else 'No workouts yet' }}</h2><p class="muted">Saved workouts show up here with their volume and sets.</p><a class="btn" href="{{ url_for('main.workout_new') }}">Log a workout</a></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Track every set{% endblock %}
+{% block content %}
+<section class="land">
+  <div class="land-copy">
+    <a class="brand" href="/"><span class="mark"></span>Setwise</a>
+    <h1>Every set you log shows up in your progress.</h1>
+    <p>Log sets, reps and weight in seconds. Setwise turns them into volume, personal records and trends you can read at a glance. It never makes numbers up: if you haven't trained, the charts stay empty.</p>
+    <div class="row"><a class="btn" href="{{ url_for('main.register') }}">Create your account</a><a class="btn ghost" href="{{ url_for('main.login') }}">Log in</a></div>
+  </div>
+  <div class="land-art" aria-hidden="true">
+    <div class="plates"><i style="--h:92%"></i><i style="--h:64%"></i><i style="--h:78%"></i><i style="--h:48%"></i><i style="--h:100%"></i><i style="--h:70%"></i><i style="--h:84%"></i></div>
+    <div class="land-card"><b>Bench press</b><span>60 kg × 10 × 3 sets</span><strong>1,800 kg volume</strong></div>
+  </div>
+</section>
+{% endblock %}
