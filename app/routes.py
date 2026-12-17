@@ -84,7 +84,7 @@ def ctx():
 @bp.before_request
 def need_onboarding():
     if current_user.is_authenticated and not current_user.profile.onboarded:
-        if request.endpoint not in ("main.onboarding", "main.logout", "static", "main.theme"):
+        if request.endpoint not in ("main.onboarding", "main.logout", "static", "main.theme", "main.manifest", "main.service_worker"):
             return redirect(url_for("main.onboarding"))
 
 
@@ -92,6 +92,24 @@ def need_onboarding():
 def no_cache(resp):
     if current_user.is_authenticated and request.endpoint != "static":
         resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+# ---------- installable app (Android "Add to Home screen") ----------
+@bp.route("/manifest.webmanifest")
+def manifest():
+    icon = lambda f, s, p="any": {"src": url_for("static", filename="icons/" + f), "sizes": s, "type": "image/png", "purpose": p}
+    data = {"name": "Setwise", "short_name": "Setwise", "description": "Gym and fitness tracker", "start_url": "/dashboard",
+            "scope": "/", "display": "standalone", "background_color": "#0d1117", "theme_color": "#0d1117",
+            "icons": [icon("icon-192.png", "192x192"), icon("icon-512.png", "512x512"), icon("icon-maskable-512.png", "512x512", "maskable")]}
+    return Response(__import__("json").dumps(data), mimetype="application/manifest+json")
+
+
+@bp.route("/sw.js")
+def service_worker():
+    resp = current_app.send_static_file("sw.js")
+    resp.headers["Service-Worker-Allowed"] = "/"
+    resp.headers["Cache-Control"] = "no-cache"
     return resp
 
 
