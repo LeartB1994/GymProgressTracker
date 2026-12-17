@@ -79,3 +79,5 @@ dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--surf
  .land-art{height:260px}h1{font-size:1.9rem}.set-row{grid-template-columns:26px 1fr 1fr 62px 40px 30px;gap:.35rem}.cal-d{min-height:64px}.cal-d a{font-size:.7rem}.timer{bottom:4.6rem}.toasts{left:1rem}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.del{display:inline-block;margin-left:.6rem;vertical-align:middle}.del summary{cursor:pointer;color:var(--bad)}.del form{display:flex;gap:.5rem;margin-top:.5rem;min-width:260px}.pager{margin-top:1rem;justify-content:center}
+.hint{font-size:.88rem;margin:-.4rem 0 1rem}.search select.input{flex:none}

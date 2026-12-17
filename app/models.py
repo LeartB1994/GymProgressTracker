@@ -12,6 +12,9 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    is_admin = db.Column(db.Boolean, default=False, nullable=False, server_default="0")
+    last_login_at = db.Column(db.DateTime)   # last time they typed their password
+    last_seen_at = db.Column(db.DateTime)    # last visit (updated at most hourly)
     profile = db.relationship("Profile", uselist=False, backref="user", cascade="all, delete-orphan")
     workouts = db.relationship("Workout", backref="user", cascade="all, delete-orphan")
     measurements = db.relationship("Measurement", backref="user", cascade="all, delete-orphan")

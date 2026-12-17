@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Password reset{% endblock %}
+{% block content %}
+<div class="auth card wide"><h1>Password reset for {{ user.username }}</h1>
+<p>Their new temporary password is shown below. <b>It appears only once</b> and isn't stored anywhere readable, so copy it now and send it to them privately.</p>
+<input class="input" id="tp" value="{{ temp }}" readonly onclick="this.select()" style="font:600 1.4rem var(--display);letter-spacing:.05em">
+<p class="muted">Ask them to log in and change it under Profile → Change password.</p>
+<div class="row"><button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('tp').value);this.textContent='Copied'">Copy password</button><a class="btn ghost" href="{{ url_for('admin.index') }}">Back to users</a></div></div>
+{% endblock %}

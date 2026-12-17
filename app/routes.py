@@ -88,6 +88,16 @@ def need_onboarding():
             return redirect(url_for("main.onboarding"))
 
 
+@bp.before_request
+def touch_last_seen():
+    u = current_user
+    if u.is_authenticated and request.endpoint != "static":
+        now = datetime.utcnow()
+        if u.last_seen_at is None or now - u.last_seen_at > timedelta(hours=1):
+            u.last_seen_at = now
+            db.session.commit()
+
+
 @bp.after_request
 def no_cache(resp):
     if current_user.is_authenticated and request.endpoint != "static":
@@ -147,6 +157,8 @@ def login():
         u = User.query.filter(or_(User.username.ilike(ident), User.email == ident.lower())).first()
         if u and u.check_password(form.password.data):
             login_user(u, remember=True)
+            u.last_login_at = datetime.utcnow()
+            db.session.commit()
             return redirect(safe_next(request.args.get("next")) or url_for("main.dashboard"))
         flash("Wrong username/email or password.", "error")
     return render_template("auth.html", form=form, mode="login")

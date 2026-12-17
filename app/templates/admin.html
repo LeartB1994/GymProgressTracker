@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Admin</h1><p class="muted">Accounts and activity. Open a user to see their workouts, exercises and records (read-only).</p></div><a class="btn" href="{{ url_for('admin.overview') }}">Overview charts</a></header>
+<section class="stats">
+  <div class="card stat"><span>Users</span><b>{{ stats.users }}</b><small>{{ stats.new7 }} new this week</small></div>
+  <div class="card stat"><span>Active users</span><b>{{ stats.active30 }}</b><small>logged a workout in 30 days</small></div>
+  <div class="card stat"><span>Workouts logged</span><b>{{ stats.workouts }}</b><small>all users</small></div>
+  <div class="card stat"><span>Showing</span><b>{{ total }}</b><small>{{ 'matching "' ~ q ~ '"' if q else 'all accounts' }}</small></div>
+</section>
+<form class="row search" method="get"><input class="input" name="q" placeholder="Search username or email" value="{{ q }}">
+<select class="input auto" name="show" aria-label="Filter">{% for k, l in filters %}<option value="{{ k }}" {{ 'selected' if k == show }}>{{ l }}</option>{% endfor %}</select>
+<select class="input auto" name="sort" aria-label="Sort">{% for k, l in sorts %}<option value="{{ k }}" {{ 'selected' if k == sort }}>{{ l }}</option>{% endfor %}</select>
+<button class="btn ghost">Apply</button><a class="btn ghost" href="{{ url_for('admin.users_csv', q=q, show=show, sort=sort) }}">Export CSV</a></form>
+<p class="muted hint">"Never logged in" means no password login since registering. "Inactive" means no workout logged in 30+ days (or none on an account older than 30 days).</p>
+<div class="card"><div class="scroll"><table class="tbl"><thead><tr><th>User</th><th>Joined</th><th>Last login</th><th>Last seen</th><th>Workouts</th><th>Last workout</th><th>Actions</th></tr></thead><tbody>
+{% for u, n, last in rows %}<tr>
+ <td><a href="{{ url_for('admin.user_detail', uid=u.id) }}"><b>{{ u.username }}</b></a>{% if u.is_admin %} <em class="tag pr">Admin</em>{% endif %}<br><small class="muted">{{ u.email }}</small></td>
+ <td>{{ u.created_at.strftime('%b %d, %Y') }}</td>
+ <td>{{ u.last_login_at.strftime('%b %d, %Y') if u.last_login_at else 'Never' }}</td>
+ <td>{{ u.last_seen_at.strftime('%b %d, %Y') if u.last_seen_at else '–' }}</td>
+ <td>{{ n or 0 }}</td>
+ <td>{{ last.strftime('%b %d, %Y') if last else '–' }}</td>
+ <td><a class="btn ghost sm" href="{{ url_for('admin.user_detail', uid=u.id) }}">View data</a> {% if u.is_admin %}<span class="muted">{{ 'You' if u.id == current_user.id else 'Manage via command line' }}</span>{% else %}
+  <form method="post" action="{{ url_for('admin.reset_password', uid=u.id) }}" class="inline" data-confirm="Reset the password for {{ u.username }}? Their current password will stop working."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm">Reset password</button></form>
+  <details class="del"><summary class="link">Delete…</summary>
+   <form method="post" action="{{ url_for('admin.delete_user', uid=u.id) }}" data-confirm="Permanently delete {{ u.username }} and all of their workouts, measurements and goals?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+   <input class="input" name="confirm" placeholder="Type {{ u.username }} to confirm" autocomplete="off" required><button class="btn danger sm">Delete account</button></form></details>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="7" class="muted">No accounts match these filters.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% if pages > 1 %}<div class="row pager">{% if page > 1 %}<a class="btn ghost" href="{{ url_for('admin.index', page=page-1, q=q, show=show, sort=sort) }}">Previous</a>{% endif %}<span class="muted">Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a class="btn ghost" href="{{ url_for('admin.index', page=page+1, q=q, show=show, sort=sort) }}">Next</a>{% endif %}</div>{% endif %}
+{% endblock %}

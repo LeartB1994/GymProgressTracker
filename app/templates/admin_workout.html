@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}{{ w.name }} · {{ u.username }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="muted"><a href="{{ url_for('admin.index') }}">Admin</a> / <a href="{{ url_for('admin.user_detail', uid=u.id) }}">{{ u.username }}</a></p><h1>{{ w.name }}</h1><p class="muted">{{ w.date.strftime('%A, %B %d, %Y') }}{% if w.duration_min %} · {{ w.duration_min }} min{% endif %} · Read-only, weights in kg</p></div><a class="btn ghost" href="{{ url_for('admin.user_detail', uid=u.id) }}">Back to {{ u.username }}</a></header>
+<section class="stats"><div class="card stat"><span>Volume</span><b>{{ t.volume|kg }}</b><small>kg</small></div><div class="card stat"><span>Sets</span><b>{{ t.sets }}</b><small>completed</small></div><div class="card stat"><span>Reps</span><b>{{ t.reps }}</b><small>total</small></div><div class="card stat"><span>Exercises</span><b>{{ w.exercises|length }}</b><small>in this session</small></div></section>
+{% if w.notes %}<div class="card"><h3>Notes</h3><p>{{ w.notes }}</p></div>{% endif %}
+{% for we in w.exercises %}<div class="card"><h3>{{ we.exercise.name }} <em class="tag">{{ we.exercise.muscle_group }}</em></h3>
+<table class="tbl"><thead><tr><th>Set</th><th>Weight (kg)</th><th>Reps</th><th>Volume</th><th>Rest</th></tr></thead><tbody>
+{% for s in we.sets %}<tr><td>{{ s.set_no }}</td><td>{{ s.weight_kg|kg }}</td><td>{{ s.reps }}</td><td>{{ (s.weight_kg * s.reps)|kg }}</td><td>{{ (s.rest_sec ~ 's') if s.rest_sec else '–' }}</td></tr>{% endfor %}</tbody></table>
+{% if we.notes %}<p class="muted">{{ we.notes }}</p>{% endif %}</div>{% endfor %}
+{% endblock %}

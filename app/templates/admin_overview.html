@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Overview · Admin{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="muted"><a href="{{ url_for('admin.index') }}">Admin</a> / Overview</p><h1>Overview</h1><p class="muted">"Active" means the user logged at least one workout that week.</p></div>
+<div class="seg" id="weeks">{% for w in [8, 12, 26, 52] %}<button type="button" data-w="{{ w }}" class="{{ 'on' if w == 12 }}">{{ w }} weeks</button>{% endfor %}</div></header>
+<section class="cols"><div class="card"><h3>New signups per week</h3><div class="chart"><canvas id="c-sign"></canvas></div></div><div class="card"><h3>Active users per week</h3><div class="chart"><canvas id="c-act"></canvas></div></div></section>
+<section class="card"><h3 id="day-title">Workouts logged per day</h3><div class="chart"><canvas id="c-day"></canvas></div></section>
+<section class="card"><h3>Retention: do new users come back?</h3>
+<div class="cols"><div><h3 style="font-size:1.1rem">All accounts</h3><div class="cmp" id="ret-all"></div></div><div><h3 style="font-size:1.1rem">Accounts older than 7 days</h3><div class="cmp" id="ret-7d"></div></div></div>
+<p class="muted">First workout = registered users who saved at least one workout. Second workout = users who saved two or more. The 7-day view excludes people who just signed up.</p></section>
+{% endblock %}
+{% block scripts %}<script>
+const api="{{ url_for('admin.api_overview') }}";
+function funnel(id,f){document.getElementById(id).innerHTML=[['Registered',f.registered,''],['Logged a 1st workout',f.first,f.first_pct==null?'':f.first_pct+'% of registered'],['Logged a 2nd workout',f.second,f.second_pct==null?'':f.second_pct+'% of registered'+(f.second_of_first==null?'':' · '+f.second_of_first+'% of first-timers')]].map(([l,n,s])=>`<div><span>${l}</span><b>${n}</b><span>${s}</span></div>`).join('');}
+async function load(w){const d=await (await fetch(api+'?weeks='+w,{credentials:'same-origin'})).json();
+ const wk=d.weeks.map(x=>'Wk '+x.slice(5));
+ Setwise.bar('c-sign',wk,d.signups,'signups');Setwise.bar('c-act',wk,d.active,'active users');
+ Setwise.bar('c-day',Setwise.short(d.days),d.per_day,'workouts');
+ document.getElementById('day-title').textContent='Workouts logged per day (last '+d.days.length+' days)';
+ funnel('ret-all',d.retention_all);funnel('ret-7d',d.retention_7d);}
+document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;document.querySelectorAll('#weeks button').forEach(x=>x.classList.toggle('on',x===b));load(b.dataset.w);});
+load(12);
+</script>{% endblock %}

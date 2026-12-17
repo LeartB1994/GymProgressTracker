@@ -1,4 +1,5 @@
 import os
+import click
 from flask import Flask, render_template
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
@@ -28,14 +29,60 @@ def create_app(overrides=None):
     from . import models  # noqa: F401
     from .routes import bp
     app.register_blueprint(bp)
+    from .admin import admin_bp
+    app.register_blueprint(admin_bp)
 
     @app.cli.command("init-db")
     def init_db():
         """Create tables and load the exercise library + achievements."""
         from .seed_data import seed
         db.create_all()
+        upgrade_schema()
         seed()
         print("Database ready.")
+
+    @app.cli.command("create-admin")
+    @click.option("--username", prompt=True)
+    @click.option("--email", prompt=True)
+    @click.password_option(help="Prompted, never stored in your shell history.")
+    def create_admin(username, email, password):
+        """Create a new admin account (the password is prompted, never hardcoded)."""
+        from .models import User, Profile
+        username, email = username.strip(), email.strip().lower()
+        if len(password) < 10:
+            raise click.ClickException("Admin passwords need at least 10 characters.")
+        if User.query.filter(User.username.ilike(username)).first() or User.query.filter_by(email=email).first():
+            raise click.ClickException("That username or email already exists. Use make-admin to promote an existing user.")
+        u = User(username=username, email=email, is_admin=True)
+        u.set_password(password)
+        u.profile = Profile(display_name=username, onboarded=True)
+        db.session.add(u)
+        db.session.commit()
+        print("Admin '%s' created." % username)
+
+    @app.cli.command("make-admin")
+    @click.argument("username")
+    def make_admin(username):
+        """Give an existing user admin rights."""
+        from .models import User
+        u = User.query.filter(User.username.ilike(username)).first()
+        if not u:
+            raise click.ClickException("No user named '%s'." % username)
+        u.is_admin = True
+        db.session.commit()
+        print("%s is now an admin." % u.username)
+
+    @app.cli.command("remove-admin")
+    @click.argument("username")
+    def remove_admin(username):
+        """Remove admin rights from a user."""
+        from .models import User
+        u = User.query.filter(User.username.ilike(username)).first()
+        if not u:
+            raise click.ClickException("No user named '%s'." % username)
+        u.is_admin = False
+        db.session.commit()
+        print("%s is no longer an admin." % u.username)
 
     for code, msg in ((403, "You can't open that."), (404, "We couldn't find that page."),
                       (413, "That file is too large (2 MB max)."), (500, "Something went wrong on our side.")):
@@ -44,5 +91,22 @@ def create_app(overrides=None):
     with app.app_context():
         from .seed_data import seed
         db.create_all()
+        upgrade_schema()
         seed()
     return app
+
+
+def upgrade_schema():
+    """Add columns introduced after the first release to existing databases (create_all never alters tables)."""
+    from sqlalchemy import inspect, text
+    have = {c["name"] for c in inspect(db.engine).get_columns("users")}
+    stmts = []
+    if "is_admin" not in have:
+        stmts.append("ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT 0")
+    if "last_login_at" not in have:
+        stmts.append("ALTER TABLE users ADD COLUMN last_login_at DATETIME NULL")
+    if "last_seen_at" not in have:
+        stmts.append("ALTER TABLE users ADD COLUMN last_seen_at DATETIME NULL")
+    with db.engine.begin() as conn:
+        for q in stmts:
+            conn.execute(text(q))
