@@ -1,11 +1,20 @@
 {% extends "base.html" %}{% block title %}{{ ex.name }}{% endblock %}
 {% block content %}
-<header class="page-head"><div class="row" style="align-items:flex-start">{% if ex.image %}<img class="ex-thumb big" src="{{ ex_img(ex) }}" alt="{{ ex.name }}">{% endif %}<div><h1>{{ ex.name }}</h1><p class="muted">{{ ex.muscle_group }} · {{ ex.equipment }}</p>
-{% if ex.link_url %}<a class="btn" href="{{ ex.link_url }}" target="_blank" rel="noopener noreferrer nofollow">Watch how it's done</a>{% endif %}</div></div>
-<div class="row">{% if ex.user_id == current_user.id %}<a class="btn ghost" href="{{ url_for('main.exercise_edit', eid=ex.id) }}">Edit</a>{% elif current_user.is_admin and not ex.user_id %}<a class="btn ghost" href="{{ url_for('admin.exercise_edit', eid=ex.id) }}">Edit (admin)</a>{% endif %}<a class="btn ghost" href="{{ url_for('main.exercises') }}">Back to library</a></div></header>
-{% if ex.instructions %}<div class="card"><h3>How to do it</h3><p>{{ ex.instructions }}</p></div>{% endif %}
+<header class="page-head"><div><h1>{{ ex.name }}</h1><p class="muted">{{ ex.muscle_group }} · {{ ex.equipment }}{% if ex.difficulty %} · {{ ex.difficulty }}{% endif %}</p></div>
+<div class="row wrap"><a class="btn" href="{{ url_for('main.workout_new', ex=ex.id) }}">Start a workout with this</a>
+{% if ex.user_id == current_user.id %}<a class="btn ghost" href="{{ url_for('main.exercise_edit', eid=ex.id) }}">Edit</a>{% elif current_user.is_admin and not ex.user_id %}<a class="btn ghost" href="{{ url_for('admin.exercise_edit', eid=ex.id) }}">Edit (admin)</a>{% endif %}
+<a class="btn ghost" href="{{ url_for('main.exercises') }}">Back to finder</a></div></header>
+<div class="cols wide-l"><div>
+{% if x.summary %}<div class="card"><p style="font-size:1.1rem;margin:0">{{ x.summary }}</p></div>{% endif %}
+{% if ex.instructions %}<div class="card"><h3>How to do it</h3><p>{{ ex.instructions }}</p>{% if ex.link_url %}<a class="btn" href="{{ ex.link_url }}" target="_blank" rel="noopener noreferrer nofollow">Watch how it's done</a>{% endif %}</div>{% elif ex.link_url %}<div class="card"><a class="btn" href="{{ ex.link_url }}" target="_blank" rel="noopener noreferrer nofollow">Watch how it's done</a></div>{% endif %}
+{% if x.tips %}<div class="card"><h3>Form tips</h3><ul class="tips-list">{% for t in x.tips %}<li>{{ t }}</li>{% endfor %}</ul></div>{% endif %}
 <div class="card"><h3>Your history</h3>
 {% if best %}<p>Best lift: <b>{{ best.w|dw }} {{ wl }} × {{ best.reps }}</b> on {{ best.date.strftime('%b %d, %Y') }}.</p>{% endif %}
 {% if sessions %}<ul class="list">{% for (d, wid), rs in sessions %}<li><a href="{{ url_for('main.workout_view', wid=wid) }}"><b>{{ d.strftime('%b %d, %Y') }}</b><span>{% for r in rs %}{{ r.w|dw }}×{{ r.reps }}{{ ', ' if not loop.last }}{% endfor %}</span></a></li>{% endfor %}</ul>
-{% else %}<p class="muted">You haven't logged this exercise yet.</p><a class="btn" href="{{ url_for('main.workout_new') }}">Log a workout</a>{% endif %}</div>
+{% else %}<p class="muted">You haven't logged this exercise yet.</p>{% endif %}</div></div>
+<aside class="card"><h3>Muscles worked</h3>
+ {% if ex.image %}<img class="ex-photo" src="{{ ex_img(ex) }}" alt="{{ ex.name }}">{% elif x.art_anim %}<img class="art-big" src="{{ x.art_anim }}" alt="{{ ex.name }} animation">{% endif %}
+ <div class="maps big"><figure><img src="{{ x.map_front }}" alt="Front view"><figcaption>Front</figcaption></figure><figure><img src="{{ x.map_back }}" alt="Back view"><figcaption>Back</figcaption></figure></div>
+ <p><i class="dot pri"></i> <b>Main:</b> {{ x.main|map('extract', regions)|join(', ') or '–' }}</p>
+ <p><i class="dot sec"></i> <b>Also:</b> {{ x.other|map('extract', regions)|join(', ') or '–' }}</p></aside></div>
 {% endblock %}

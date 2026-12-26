@@ -22,6 +22,7 @@ class User(UserMixin, db.Model):
     custom_exercises = db.relationship("Exercise", backref="owner", cascade="all, delete-orphan")
     earned = db.relationship("UserAchievement", backref="user", cascade="all, delete-orphan")
     reports = db.relationship("CoachReport", backref="user", cascade="all, delete-orphan")
+    favorites = db.relationship("ExerciseFavorite", backref="user", cascade="all, delete-orphan")
 
     def set_password(self, pw):
         self.password_hash = generate_password_hash(pw)
@@ -63,6 +64,12 @@ class Exercise(db.Model):
     instructions = db.Column(db.Text)
     image = db.Column(db.String(80))       # small thumbnail in static/uploads/exercises/
     link_url = db.Column(db.String(300))   # optional how-to link (http/https only)
+    art = db.Column(db.String(60))  # key of the built-in animated illustration
+    difficulty = db.Column(db.String(20))   # Beginner | Intermediate | Advanced
+    main_muscles = db.Column(db.String(120))   # comma-separated body-map regions
+    other_muscles = db.Column(db.String(120))
+    summary = db.Column(db.String(300))     # what it is and why pick it
+    tips = db.Column(db.Text)               # form cues, one per line
 
 
 class Workout(db.Model):
@@ -146,6 +153,14 @@ class UserAchievement(db.Model):
     achievement_id = db.Column(db.Integer, db.ForeignKey("achievements.id"), nullable=False)
     earned_at = db.Column(db.DateTime, default=datetime.utcnow)
     achievement = db.relationship("Achievement")
+
+
+class ExerciseFavorite(db.Model):
+    __tablename__ = "exercise_favorites"
+    __table_args__ = (UniqueConstraint("user_id", "exercise_id", name="uq_fav"),)
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    exercise_id = db.Column(db.Integer, db.ForeignKey("exercises.id"), nullable=False)
 
 
 class CoachReport(db.Model):

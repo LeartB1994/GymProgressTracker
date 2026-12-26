@@ -114,6 +114,9 @@ def upgrade_schema():
         stmts.append("ALTER TABLE exercises ADD COLUMN image VARCHAR(80) NULL")
     if "link_url" not in ex_cols:
         stmts.append("ALTER TABLE exercises ADD COLUMN link_url VARCHAR(300) NULL")
+    for col, ddl in (("art", "VARCHAR(60)"), ("difficulty", "VARCHAR(20)"), ("main_muscles", "VARCHAR(120)"), ("other_muscles", "VARCHAR(120)"), ("summary", "VARCHAR(300)"), ("tips", "TEXT")):
+        if col not in ex_cols:
+            stmts.append("ALTER TABLE exercises ADD COLUMN %s %s NULL" % (col, ddl))
     if "ai_consent_at" not in {c["name"] for c in inspect(db.engine).get_columns("profiles")}:
         stmts.append("ALTER TABLE profiles ADD COLUMN ai_consent_at DATETIME NULL")
     with db.engine.begin() as conn:

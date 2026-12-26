@@ -276,5 +276,6 @@ def exercise_edit(eid):
             db.session.commit()
             flash("%s updated." % ex.name, "ok")
             return redirect(url_for("admin.exercises_list", group=ex.muscle_group))
-    return render_template("exercise_form.html", ex=ex, groups=S.GROUPS, action=url_for("admin.exercise_edit", eid=ex.id),
-                           back=url_for("admin.exercises_list"), admin=True)
+    from .routes import form_ctx
+    return render_template("exercise_form.html", ex=ex, action=url_for("admin.exercise_edit", eid=ex.id),
+                           back=url_for("admin.exercises_list"), admin=True, creating=False, **form_ctx(ex))

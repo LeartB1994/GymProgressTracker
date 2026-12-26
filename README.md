@@ -6,7 +6,7 @@ Nothing is pre-filled: a new account starts empty and every number comes from wh
 ## Features
 Registration/login/logout, onboarding, dashboard (weekly ring, 12-week training grid, volume, streak, PRs, goals, insights),
 workout logger (custom names, exercise picker, sets/reps/weight/rest, rest timer, notes, edit, delete, duplicate, templates),
-exercise library (44 built-in, searchable, custom exercises), progress (7d/30d/90d/6m/1y/all, previous-period comparison, strength curve with
+exercise finder (80 built-in exercises with animated illustrations, body-map diagrams, descriptions and form tips; tap-a-muscle filter, favorites, quick view; custom exercises), progress (7d/30d/90d/6m/1y/all, previous-period comparison, strength curve with
 estimated 1RM, muscle split, PR timeline), body measurements, goals, achievements, calendar, profile (picture, units kg/cm or lb/in, password change), CSV export, dark/light theme.
 
 Not included: password reset by email (it needs an email service; PythonAnywhere free accounts can't send SMTP to arbitrary hosts). Logged-in users can change their password on the Profile page.
@@ -59,6 +59,19 @@ Profile pictures are saved to `app/static/uploads/` (the folder must be writable
 - `create_all` adds new tables but does not alter existing ones. For future schema changes install Flask-Migrate
   (`pip install Flask-Migrate`, `Migrate(app, db)` in `create_app`), then `flask db init && flask db migrate && flask db upgrade`.
 - Back up SQLite by copying `instance/setwise.db`; back up MySQL with `mysqldump` from the PythonAnywhere console.
+
+## Exercise illustrations and the visual picker
+Every built-in exercise has an original animated illustration (a drawn athlete with the right equipment moving through the start and end of a rep), generated in code by `app/figure.py`
+from the poses in `app/figure_specs.py`. Nothing is copied from other sites. Illustrations are served at `/exercise-art/<key>.svg` (add `?a=1` to animate). To add one for a new built-in exercise,
+add its name to `app/seed_data.py` (EXERCISES + META) and a pose entry with the same slug in `figure_specs.py`. Custom exercises use the body diagram, or a photo if the user uploads one.
+In the workout logger, **Add exercise** opens a picture grid (search, muscle filters, favorites), **i** shows how it's done with the animation, and a quick-add strip shows recent, favorite or popular exercises.
+Cardio machines (treadmill, bike, rower) are not included because sets/reps/weight don't describe them; they would need a time/distance exercise type.
+
+## Exercise finder and body maps
+Every exercise shows an original body diagram (drawn in code, `app/bodymap.py`) with its main muscles in red and helper muscles in amber, plus difficulty, a one-line summary,
+steps and form tips. The **Exercises** page is a finder: tap a muscle on the front/back body, filter by equipment, difficulty or favorites, search, open a quick view, or press Surprise me.
+The workout picker shows the same thumbnails, muscles and tips. Uploaded photos replace the diagram thumbnail. Users choose muscles and difficulty for their own exercises, and admins can edit the built-in ones.
+Existing databases gain the new columns automatically and built-in exercises are filled in on start (admin edits are never overwritten).
 
 ## Exercise images and how-to links
 Any exercise can have a small image (uploaded PNG/JPG/WebP, decoded and resized to a <=320px JPEG) and an optional http/https how-to link (for example a MuscleWiki page),

@@ -8,10 +8,12 @@ from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import or_
 from . import db
 from .forms import RegisterForm, LoginForm, PasswordForm
-from .models import (User, Profile, Exercise, Workout, WorkoutExercise, SetEntry, Measurement, Goal,
+from .models import (User, Profile, Exercise, ExerciseFavorite, Workout, WorkoutExercise, SetEntry, Measurement, Goal,
                      Achievement, UserAchievement)
 from . import services as S
 from . import exercise_media as M
+from . import bodymap as BM
+from . import figure as FG
 
 bp = Blueprint("main", __name__)
 RANGES = {"7": 7, "30": 30, "90": 90, "180": 180, "365": 365, "all": 0}
@@ -55,6 +57,14 @@ def safe_next(target):
     if target and target.startswith("/") and not target.startswith("//") and not urlparse(target).netloc:
         return target
     return None
+
+
+bp.add_app_template_global(BM.REGIONS, "REGIONS")
+
+
+@bp.app_template_filter("extract")
+def f_extract(key, mapping):
+    return mapping.get(key, key)
 
 
 @bp.app_template_global("ex_img")
@@ -107,7 +117,7 @@ def touch_last_seen():
 
 @bp.after_request
 def no_cache(resp):
-    if current_user.is_authenticated and request.endpoint != "static":
+    if current_user.is_authenticated and request.endpoint not in ("static", "main.muscle_map", "main.exercise_art"):
         resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -260,9 +270,61 @@ def dashboard():
 
 
 # ---------- workouts ----------
+def favorite_ids():
+    return {f.exercise_id for f in ExerciseFavorite.query.filter_by(user_id=current_user.id)}
+
+
+def exercise_json(e, favs):
+    main = BM.parse(e.main_muscles) or BM.defaults(e.muscle_group)
+    other = [r for r in BM.parse(e.other_muscles) if r not in main]
+    view = BM.choose_view(main)
+    mp = lambda v, c="full": url_for("main.muscle_map", p=",".join(main), s=",".join(other), v=v, c=c)
+    photo = ex_img(e)
+    art = e.art if (e.user_id is None and e.art and FG.has(e.art)) else None
+    art_url = url_for("main.exercise_art", key=art) if art else None
+    art_anim = url_for("main.exercise_art", key=art, a=1) if art else None
+    return dict(id=e.id, art=art_url, art_anim=art_anim, name=e.name, group=e.muscle_group, muscle=e.muscle_group, equipment=e.equipment or "", difficulty=e.difficulty,
+                main=main, other=other, summary=e.summary or "", steps=e.instructions or "", tips=[t for t in (e.tips or "").splitlines() if t.strip()],
+                link=e.link_url, photo=photo, image=photo, thumb=photo or art_url or mp(view, "auto"), map_front=mp("front"), map_back=mp("back"),
+                custom=e.user_id is not None, mine=e.user_id == current_user.id, fav=e.id in favs)
+
+
 def exercise_payload():
+    favs = favorite_ids()
     exs = Exercise.query.filter(or_(Exercise.user_id.is_(None), Exercise.user_id == current_user.id)).order_by(Exercise.name).all()
-    return [dict(id=e.id, name=e.name, muscle=e.muscle_group, equipment=e.equipment, image=ex_img(e)) for e in exs]
+    return [exercise_json(e, favs) for e in exs]
+
+
+def form_ctx(ex):
+    return dict(regions=BM.REGIONS, sel_main=BM.parse(ex.main_muscles), sel_other=BM.parse(ex.other_muscles), groups=S.GROUPS,
+                difficulties=("Beginner", "Intermediate", "Advanced"))
+
+
+@bp.route("/exercise-art/<key>.svg")
+def exercise_art(key):
+    """Animated (a=1) or still illustration for a built-in exercise. Pure function of the key, so cached."""
+    if not FG.has(key):
+        abort(404)
+    return Response(FG.render_spec(key, request.args.get("a") == "1"), mimetype="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@bp.route("/muscle-map.svg")
+def muscle_map():
+    """Body diagram for any combination of muscles. Pure function of the query string, so it is cached hard."""
+    p, sec = BM.parse(request.args.get("p")), BM.parse(request.args.get("s"))
+    view = "back" if request.args.get("v") == "back" else "front"
+    svg = BM.render(p, sec, view, "auto" if request.args.get("c") == "auto" else "full")
+    return Response(svg, mimetype="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
+
+
+def recent_exercise_ids(uid, n=10):
+    rows = (db.session.query(WorkoutExercise.exercise_id).join(Workout, Workout.id == WorkoutExercise.workout_id)
+            .filter(Workout.user_id == uid).order_by(Workout.date.desc(), WorkoutExercise.id.desc()).limit(80).all())
+    out = []
+    for (i,) in rows:
+        if i not in out:
+            out.append(i)
+    return out[:n]
 
 
 def last_sets(uid, u):
@@ -304,10 +366,13 @@ def workout_new():
     if request.args.get("from", "").isdigit():
         src = owned(Workout, int(request.args["from"]))
         data = serialize(src, blank_date=True)
+    if request.args.get("ex", "").isdigit():
+        pre = visible_exercise(int(request.args["ex"]))
+        data["exercises"] = [dict(exercise_id=pre.id, name=pre.name, muscle=pre.muscle_group, notes="", sets=[dict(reps="", weight="", rest="")])]
     tpl = Workout.query.filter_by(user_id=current_user.id, is_template=True).order_by(Workout.name).all()
     last = Workout.query.filter_by(user_id=current_user.id).order_by(Workout.date.desc(), Workout.id.desc()).first()
     return render_template("workout_edit.html", w=None, data=data, templates=tpl, last=last, src=src,
-                           exercises=exercise_payload(), lasts=last_sets(current_user.id, units()), wid=None)
+                           exercises=exercise_payload(), lasts=last_sets(current_user.id, units()), recent=recent_exercise_ids(current_user.id), wid=None)
 
 
 @bp.route("/workouts/<int:wid>")
@@ -323,7 +388,7 @@ def workout_view(wid):
 def workout_edit(wid):
     w = owned(Workout, wid)
     return render_template("workout_edit.html", w=w, data=serialize(w), templates=[], last=None, src=None,
-                           exercises=exercise_payload(), lasts=last_sets(current_user.id, units()), wid=wid)
+                           exercises=exercise_payload(), lasts=last_sets(current_user.id, units()), recent=recent_exercise_ids(current_user.id), wid=wid)
 
 
 def apply_workout(w, d):
@@ -433,26 +498,35 @@ def calendar_view():
 @bp.route("/exercises")
 @login_required
 def exercises():
-    q = Exercise.query.filter(or_(Exercise.user_id.is_(None), Exercise.user_id == current_user.id))
     g = request.args.get("group", "")
-    s = request.args.get("q", "").strip()
-    if g in S.GROUPS:
-        q = q.filter_by(muscle_group=g)
-    if s:
-        q = q.filter(or_(Exercise.name.ilike("%" + s + "%"), Exercise.equipment.ilike("%" + s + "%")))
-    if request.args.get("mine"):
-        q = q.filter(Exercise.user_id == current_user.id)
-    return render_template("exercises.html", items=q.order_by(Exercise.muscle_group, Exercise.name).all(), groups=S.GROUPS, g=g, s=s)
+    return render_template("exercises.html", data=exercise_payload(), regions=BM.REGIONS, groups=S.GROUPS,
+                           init=dict(q=request.args.get("q", "").strip()[:60], group=g if g in S.GROUPS else "", mine=bool(request.args.get("mine"))),
+                           front=BM.render([], [], "front", interactive=True), back=BM.render([], [], "back", interactive=True))
 
 
-@bp.route("/exercises/new", methods=["POST"])
+@bp.route("/api/exercises/<int:eid>/favorite", methods=["POST"])
+@login_required
+def exercise_favorite(eid):
+    visible_exercise(eid)
+    f = ExerciseFavorite.query.filter_by(user_id=current_user.id, exercise_id=eid).first()
+    if f:
+        db.session.delete(f)
+    else:
+        db.session.add(ExerciseFavorite(user_id=current_user.id, exercise_id=eid))
+    db.session.commit()
+    return jsonify(fav=f is None)
+
+
+@bp.route("/exercises/new", methods=["GET", "POST"])
 @login_required
 def exercise_new():
-    ex = Exercise(user_id=current_user.id)
+    ex = Exercise(user_id=current_user.id, muscle_group="Chest")
+    if request.method == "GET":
+        return render_template("exercise_form.html", ex=ex, action=url_for("main.exercise_new"), back=url_for("main.exercises"), admin=False, creating=True, **form_ctx(ex))
     err = M.apply_form(ex, request.form, request.files, current_user.id)
     if err:
         flash(err, "error")
-        return redirect(url_for("main.exercises"))
+        return redirect(url_for("main.exercise_new"))
     db.session.add(ex)
     db.session.commit()
     flash("%s added to your library." % ex.name, "ok")
@@ -474,8 +548,8 @@ def exercise_edit(eid):
             db.session.commit()
             flash("Exercise updated.", "ok")
             return redirect(url_for("main.exercise_detail", eid=ex.id))
-    return render_template("exercise_form.html", ex=ex, groups=S.GROUPS, action=url_for("main.exercise_edit", eid=ex.id),
-                           back=url_for("main.exercise_detail", eid=ex.id), admin=False)
+    return render_template("exercise_form.html", ex=ex, action=url_for("main.exercise_edit", eid=ex.id),
+                           back=url_for("main.exercise_detail", eid=ex.id), admin=False, creating=False, **form_ctx(ex))
 
 
 @bp.route("/exercises/<int:eid>")
@@ -487,7 +561,8 @@ def exercise_detail(eid):
     for r in rows:
         sessions.setdefault((r["date"], r["wid"]), []).append(r)
     best, _ = S.personal_records(rows)
-    return render_template("exercise_detail.html", ex=ex, sessions=sorted(sessions.items(), reverse=True), best=best.get(eid))
+    return render_template("exercise_detail.html", ex=ex, x=exercise_json(ex, favorite_ids()), regions=BM.REGIONS,
+                           sessions=sorted(sessions.items(), reverse=True), best=best.get(eid))
 
 
 @bp.route("/exercises/<int:eid>/delete", methods=["POST"])
@@ -500,6 +575,7 @@ def exercise_delete(eid):
         flash("%s is used in your workouts or goals, so it can't be deleted." % ex.name, "error")
         return redirect(url_for("main.exercises", mine=1))
     img = ex.image
+    ExerciseFavorite.query.filter_by(exercise_id=eid).delete()
     db.session.delete(ex)
     db.session.commit()
     M.delete_image(img)
