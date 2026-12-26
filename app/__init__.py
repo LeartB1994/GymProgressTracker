@@ -43,6 +43,20 @@ def create_app(overrides=None):
         seed()
         print("Database ready.")
 
+    @app.cli.command("clear-builtin-photos")
+    @click.option("--dry-run", is_flag=True, help="Only show how many would change.")
+    @click.option("--yes", is_flag=True, help="Don't ask for confirmation.")
+    def clear_builtin_photos(dry_run, yes):
+        """Remove uploaded photos from built-in exercises so the drawn illustrations are shown. Custom exercises are untouched."""
+        from .exercise_media import clear_builtin_photos as run
+        n = run(dry_run=True)
+        print("%d built-in exercise photo(s) would be removed." % n)
+        if dry_run or not n:
+            return
+        if not yes and not click.confirm("Remove them? Custom exercises and all workout data stay as they are."):
+            return
+        print("Removed %d photo(s)." % run())
+
     @app.cli.command("create-admin")
     @click.option("--username", prompt=True)
     @click.option("--email", prompt=True)

@@ -65,6 +65,7 @@ Every built-in exercise has an original animated illustration (a drawn athlete w
 from the poses in `app/figure_specs.py`. Nothing is copied from other sites. Illustrations are served at `/exercise-art/<key>.svg` (add `?a=1` to animate). To add one for a new built-in exercise,
 add its name to `app/seed_data.py` (EXERCISES + META) and a pose entry with the same slug in `figure_specs.py`. Custom exercises use the body diagram, or a photo if the user uploads one.
 In the workout logger, **Add exercise** opens a picture grid (search, muscle filters, favorites), **i** shows how it's done with the animation, and a quick-add strip shows recent, favorite or popular exercises.
+To show the drawn illustrations instead of photos you uploaded earlier for built-in exercises, use **Admin > Built-in exercises > Use illustrations for all built-in exercises**, or run `flask --app wsgi clear-builtin-photos` (`--dry-run` previews). Only built-in exercises are affected; users' custom exercises, photos and workout data are never touched.
 Cardio machines (treadmill, bike, rower) are not included because sets/reps/weight don't describe them; they would need a time/distance exercise type.
 
 ## Exercise finder and body maps

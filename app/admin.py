@@ -279,3 +279,11 @@ def exercise_edit(eid):
     from .routes import form_ctx
     return render_template("exercise_form.html", ex=ex, action=url_for("admin.exercise_edit", eid=ex.id),
                            back=url_for("admin.exercises_list"), admin=True, creating=False, **form_ctx(ex))
+
+
+@admin_bp.route("/exercises/clear-photos", methods=["POST"])
+@admin_required
+def clear_photos():
+    n = M.clear_builtin_photos()
+    flash("Removed %d uploaded photo%s from built-in exercises. The drawn illustrations are now shown." % (n, "" if n == 1 else "s") if n else "No uploaded photos to remove on built-in exercises.", "ok")
+    return redirect(url_for("admin.exercises_list"))

@@ -95,3 +95,18 @@ def apply_form(ex, form, files, owner_id):
         delete_image(ex.image)
         ex.image = new_image
     return None
+
+
+def clear_builtin_photos(dry_run=False):
+    """Remove uploaded photos from BUILT-IN exercises that have a drawn illustration, so the illustration shows.
+    Custom exercises, their photos, how-to links and all workout data are never touched. Returns how many were affected."""
+    from . import figure as FG
+    rows = [e for e in Exercise.query.filter(Exercise.user_id.is_(None), Exercise.image.isnot(None)).all() if e.art and FG.has(e.art)]
+    if not dry_run and rows:
+        files = [e.image for e in rows]
+        for e in rows:
+            e.image = None
+        db.session.commit()
+        for f in files:
+            delete_image(f)
+    return len(rows)
