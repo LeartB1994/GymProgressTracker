@@ -50,7 +50,7 @@ $('grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.ta
 function open(id){const e=L.exercises.find(x=>x.id==id);const body=$('qv-body');
   body.innerHTML=`<div class="between"><h2>${esc(e.name)}</h2><button class="link" type="button" data-x>Close</button></div>
   <p class="muted">${esc(e.group)} · ${esc(e.equipment)} ${dots(e.difficulty)}</p>
-  <div class="qv-vis">${e.photo?`<img class="ex-photo" src="${esc(e.photo)}" alt="${esc(e.name)}">`:(e.art_anim?`<img class="art-big" src="${esc(e.art_anim)}" alt="${esc(e.name)} animation">`:'')}<div class="maps big"><figure><img src="${esc(e.map_front)}" alt="Front view"><figcaption>Front</figcaption></figure><figure><img src="${esc(e.map_back)}" alt="Back view"><figcaption>Back</figcaption></figure></div></div>
+  ${Setwise.trio(e)}
   <p><i class="dot pri"></i> <b>Main:</b> ${esc(labels(e.main)||'–')}<br><i class="dot sec"></i> <b>Also:</b> ${esc(labels(e.other)||'–')}</p>
   ${e.summary?`<p class="lead">${esc(e.summary)}</p>`:''}
   ${e.steps?`<h4>How to do it</h4><p>${esc(e.steps)}</p>`:''}

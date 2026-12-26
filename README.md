@@ -66,6 +66,8 @@ from the poses in `app/figure_specs.py`. Nothing is copied from other sites. Ill
 add its name to `app/seed_data.py` (EXERCISES + META) and a pose entry with the same slug in `figure_specs.py`. Custom exercises use the body diagram, or a photo if the user uploads one.
 In the workout logger, **Add exercise** opens a picture grid (search, muscle filters, favorites), **i** shows how it's done with the animation, and a quick-add strip shows recent, favorite or popular exercises.
 To show the drawn illustrations instead of photos you uploaded earlier for built-in exercises, use **Admin > Built-in exercises > Use illustrations for all built-in exercises**, or run `flask --app wsgi clear-builtin-photos` (`--dry-run` previews). Only built-in exercises are affected; users' custom exercises, photos and workout data are never touched.
+Every exercise shows three panels: the moving illustration, the front muscle map and the back muscle map. Custom exercises borrow the animation of the closest built-in movement (picked automatically from the name, muscle group and equipment, or chosen in the exercise form), and say so on screen.
+`flask --app wsgi exercise-report` prints how many exercises exist (built-in vs custom and by whom), which lack an animation, and possible duplicates.
 Cardio machines (treadmill, bike, rower) are not included because sets/reps/weight don't describe them; they would need a time/distance exercise type.
 
 ## Exercise finder and body maps

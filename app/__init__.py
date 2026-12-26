@@ -57,6 +57,26 @@ def create_app(overrides=None):
             return
         print("Removed %d photo(s)." % run())
 
+    @app.cli.command("exercise-report")
+    def exercise_report():
+        """Show how many exercises exist, which have an animation, and possible duplicates."""
+        from collections import Counter
+        from .models import Exercise, User
+        from .figure import has
+        rows = Exercise.query.all()
+        built, custom = [e for e in rows if e.user_id is None], [e for e in rows if e.user_id is not None]
+        owners = Counter(e.user_id for e in custom)
+        names = {u.id: u.username for u in User.query.filter(User.id.in_(list(owners) or [0]))}
+        print("Total exercises: %d  (built-in %d, custom %d)" % (len(rows), len(built), len(custom)))
+        for uid, n in owners.most_common():
+            print("   custom by %-20s %d" % (names.get(uid, "user %s" % uid), n))
+        print("With a movement animation: %d  | without: %d" % (sum(1 for e in rows if e.art and has(e.art)), sum(1 for e in rows if not (e.art and has(e.art)))))
+        low = Counter(e.name.lower() for e in rows)
+        dups = [n for n, c in low.items() if c > 1]
+        print("Same name used more than once: %s" % (", ".join(dups) or "none"))
+        art = Counter(e.art for e in built if e.art)
+        print("Built-in rows sharing one illustration (possible duplicates): %s" % (", ".join("%s x%d" % (k, c) for k, c in art.items() if c > 1) or "none"))
+
     @app.cli.command("create-admin")
     @click.option("--username", prompt=True)
     @click.option("--email", prompt=True)

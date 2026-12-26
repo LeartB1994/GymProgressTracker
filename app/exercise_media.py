@@ -8,6 +8,7 @@ from . import db
 from .models import Exercise
 from . import services as S
 from . import bodymap as BM
+from . import figure as FG
 
 Image.MAX_IMAGE_PIXELS = 25_000_000  # refuse decompression bombs
 
@@ -89,6 +90,12 @@ def apply_form(ex, form, files, owner_id):
     ex.main_muscles = ",".join(main) or None
     ex.other_muscles = ",".join(r for r in form.getlist("other") if r in BM.REGIONS and r not in main) or None
     ex.difficulty = form.get("difficulty") if form.get("difficulty") in ("Beginner", "Intermediate", "Advanced") else None
+    if owner_id is not None:  # custom exercise: reuse the closest built-in illustration (user can pick one)
+        choice = form.get("art", None)
+        if choice is not None:
+            ex.art = choice if choice and FG.has(choice) else FG.suggest_art(name, group, ex.equipment)
+        elif not ex.art:
+            ex.art = FG.suggest_art(name, group, ex.equipment)
     ex.summary = form.get("summary", "").strip()[:300] or None
     ex.tips = "\n".join([t.strip()[:160] for t in form.get("tips", "").splitlines() if t.strip()][:6]) or None
     if new_image or remove:

@@ -178,3 +178,44 @@ def slug(name):
 def has(key):
     from .figure_specs import SPECS
     return key in SPECS
+
+
+# ---- picking the closest illustration for exercises that don't have their own (custom exercises) ----
+GROUP_DEFAULT = {"Chest": "barbell-bench-press", "Back": "barbell-row", "Shoulders": "dumbbell-shoulder-press", "Biceps": "barbell-curl",
+                 "Triceps": "triceps-pushdown", "Legs": "back-squat", "Glutes": "hip-thrust", "Abs": "crunch", "Calves": "standing-calf-raise",
+                 "Full body": "kettlebell-swing"}
+_STOP = {"the", "a", "an", "of", "and", "with", "to", "on", "for", "in", "exercise", "variation"}
+
+
+def _words(s):
+    ws = {w for w in re.findall(r"[a-z]+", (s or "").lower().replace("'", "")) if w not in _STOP and len(w) > 1}
+    return {w[:-1] if w.endswith("s") and len(w) > 3 else w for w in ws}
+
+
+@lru_cache(maxsize=1)
+def _catalog():
+    from .seed_data import EXERCISES
+    return [(slug(n), _words(n), g, (eq or "").lower()) for n, g, eq, _ in EXERCISES]
+
+
+def suggest_art(name, group, equipment=None):
+    """Closest built-in illustration key for a custom exercise: shared name words first, then muscle group and equipment."""
+    from .figure_specs import SPECS
+    nt, eq = _words(name), (equipment or "").lower()
+    best, best_score = None, 0
+    for key, bt, g, e in _catalog():
+        if key not in SPECS:
+            continue
+        ov = len(nt & bt)
+        if ov == 0 or (ov < 2 and g != group):
+            continue
+        score = 3 * ov + (2 if g == group else 0) + (1 if eq and e == eq else 0)
+        if score > best_score:
+            best, best_score = key, score
+    if best:
+        return best
+    same = [(key, e) for key, bt, g, e in _catalog() if g == group and key in SPECS]
+    for key, e in same:
+        if eq and e == eq:
+            return key
+    return GROUP_DEFAULT.get(group, "kettlebell-swing")

@@ -201,6 +201,9 @@ def seed():
         m = META.get(n)
         if m and e.main_muscles is None:  # only fill blanks, never overwrite an admin's edits
             e.difficulty, e.main_muscles, e.other_muscles, e.summary, e.tips = m[0], m[1], m[2], m[3], m[4].replace("|", "\n")
+    from .figure import suggest_art
+    for e in Exercise.query.filter(Exercise.art.is_(None)).all():  # custom exercises (and renamed built-ins) get the closest illustration
+        e.art = suggest_art(e.name, e.muscle_group, e.equipment)
     codes = {a.code for a in Achievement.query}
     for c, n, d, i in ACHIEVEMENTS:
         if c not in codes:

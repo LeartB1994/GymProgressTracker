@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% block title %}{{ 'New exercise' if creating else 'Edit ' ~ ex.name }}{% endblock %}
+{% block scripts %}<script>const sel=document.getElementById('art-sel');if(sel){sel.addEventListener('change',()=>{const im=document.getElementById('art-prev'),n=document.getElementById('art-note');if(sel.value){im.src='/exercise-art/'+sel.value+'.svg?a=1';im.hidden=false;n.textContent='';}else{im.hidden=true;n.textContent='Chosen automatically from the name and muscle group when you save.';}});}</script>{% endblock %}
 {% block content %}
 <header class="page-head"><div><h1>{{ 'New exercise' if creating else 'Edit exercise' }}</h1>{% if admin %}<p class="muted">Built-in exercise. Changes are visible to every user.</p>{% endif %}</div><a class="btn ghost" href="{{ back }}">Cancel</a></header>
 <form method="post" enctype="multipart/form-data" action="{{ action }}" class="cols wide-l"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -7,6 +8,11 @@
 <div class="grid3"><label class="field">Muscle group<select class="input" name="muscle_group">{% for x in groups %}<option {{ 'selected' if x == ex.muscle_group }}>{{ x }}</option>{% endfor %}</select></label>
 <label class="field">Equipment<input class="input" name="equipment" maxlength="40" value="{{ ex.equipment or '' }}" placeholder="Barbell, Dumbbell, Cable…"></label>
 <label class="field">Difficulty<select class="input" name="difficulty"><option value="">Not set</option>{% for d in difficulties %}<option {{ 'selected' if d == ex.difficulty }}>{{ d }}</option>{% endfor %}</select></label></div>
+{% if not admin %}<div class="field art-pick">Movement animation <small class="muted">Which built-in exercise looks most like yours?</small>
+ <div class="row" style="align-items:flex-start;margin-top:.3rem"><select class="input" name="art" id="art-sel"><option value="">Auto-pick the closest match</option>
+ {% for g, items in art_options %}<optgroup label="{{ g }}">{% for k, n in items %}<option value="{{ k }}" {{ 'selected' if k == sel_art }}>{{ n }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+ <img id="art-prev" class="art-prev" alt="Movement preview" {% if sel_art %}src="{{ url_for('main.exercise_art', key=sel_art, a=1) }}"{% else %}hidden{% endif %}></div>
+ <small class="muted" id="art-note">{{ '' if sel_art else "Chosen automatically from the name and muscle group when you save." }}</small></div>{% endif %}
 <div class="field">Main muscles worked <small class="muted">(lit up in red on the body diagram)</small>
  <div class="chips">{% for k, l in regions.items() %}<label class="chip tog"><input type="checkbox" name="main" value="{{ k }}" {{ 'checked' if k in sel_main }}>{{ l }}</label>{% endfor %}</div></div>
 <div class="field">Also works <small class="muted">(amber)</small>

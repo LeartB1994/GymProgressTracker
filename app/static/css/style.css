@@ -120,3 +120,10 @@ dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--surf
 .qtile:hover,.qtile:focus-visible{border-color:var(--accent);outline:none}.qtile img{width:80px;height:80px;object-fit:contain;border-radius:10px;background:var(--surface)}.qtile img.photo{object-fit:cover}.qtile span{font-size:.76rem;text-align:center;line-height:1.15}
 .ex-card .ex-thumb.art,.ex-card h3 .ex-thumb.art{width:42px;height:42px;vertical-align:middle;margin-right:.5rem;padding:0;background:transparent}
 @media (max-width:900px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));max-height:50vh}.art-big{max-width:60%}}
+/* movement + front + back */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.6rem 0}.trio.four{grid-template-columns:repeat(4,1fr)}.trio figure{margin:0;text-align:center;min-width:0}
+.trio img,.trio .nomov{width:100%;height:210px;object-fit:contain;background:var(--raised);border-radius:12px;padding:4px;display:grid;place-items:center}.trio img.photo{object-fit:cover;padding:0}
+.trio .nomov{color:var(--mute);font-size:.85rem}.trio figcaption{font-size:.8rem;color:var(--mute);margin-top:.25rem}
+.cols>aside .trio{grid-template-columns:repeat(3,1fr)}.cols>aside .trio img{height:150px}
+.art-prev{width:110px;height:110px;object-fit:contain;background:var(--raised);border-radius:12px;flex:none}.art-pick select{flex:1}
+@media (max-width:600px){.trio img,.trio .nomov{height:150px}.trio.four{grid-template-columns:repeat(2,1fr)}}

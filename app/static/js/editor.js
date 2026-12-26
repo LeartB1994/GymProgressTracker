@@ -49,8 +49,7 @@ function showPick(){pd.hidden=true;pm.hidden=false;}
 function detail(id){const e=byId(id);pm.hidden=true;pd.hidden=false;
   pd.innerHTML=`<div class="between"><button class="link" type="button" data-back>&larr; Back to all</button><button class="link" type="button" data-dlg-close>Close</button></div>
   <h3>${esc(e.name)}</h3><p class="muted">${esc(e.muscle)} · ${esc(e.equipment)} <span class="diff">${dots(e.difficulty)}</span></p>
-  <div class="qv-vis">${e.photo?`<img class="ex-photo" src="${esc(e.photo)}" alt="">`:(e.art_anim?`<img class="art-big" src="${esc(e.art_anim)}" alt="${esc(e.name)} animation">`:'')}
-  <div class="maps big"><figure><img src="${esc(e.map_front)}" alt="Front"><figcaption>Front</figcaption></figure><figure><img src="${esc(e.map_back)}" alt="Back"><figcaption>Back</figcaption></figure></div></div>
+  ${Setwise.trio(e)}
   <p><i class="dot pri"></i> <b>Main:</b> ${esc(lab(e.main)||'–')}<br><i class="dot sec"></i> <b>Also:</b> ${esc(lab(e.other)||'–')}</p>
   ${e.summary?`<p class="lead">${esc(e.summary)}</p>`:''}${e.steps?`<p>${esc(e.steps)}</p>`:''}
   ${e.tips.length?'<ul class="tips-list">'+e.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':''}

@@ -280,10 +280,10 @@ def exercise_json(e, favs):
     view = BM.choose_view(main)
     mp = lambda v, c="full": url_for("main.muscle_map", p=",".join(main), s=",".join(other), v=v, c=c)
     photo = ex_img(e)
-    art = e.art if (e.user_id is None and e.art and FG.has(e.art)) else None
+    art = e.art if (e.art and FG.has(e.art)) else None
     art_url = url_for("main.exercise_art", key=art) if art else None
     art_anim = url_for("main.exercise_art", key=art, a=1) if art else None
-    return dict(id=e.id, art=art_url, art_anim=art_anim, name=e.name, group=e.muscle_group, muscle=e.muscle_group, equipment=e.equipment or "", difficulty=e.difficulty,
+    return dict(id=e.id, art=art_url, art_anim=art_anim, art_similar=e.user_id is not None, name=e.name, group=e.muscle_group, muscle=e.muscle_group, equipment=e.equipment or "", difficulty=e.difficulty,
                 main=main, other=other, summary=e.summary or "", steps=e.instructions or "", tips=[t for t in (e.tips or "").splitlines() if t.strip()],
                 link=e.link_url, photo=photo, image=photo, thumb=photo or art_url or mp(view, "auto"), map_front=mp("front"), map_back=mp("back"),
                 custom=e.user_id is not None, mine=e.user_id == current_user.id, fav=e.id in favs)
@@ -295,8 +295,17 @@ def exercise_payload():
     return [exercise_json(e, favs) for e in exs]
 
 
+def art_options():
+    from .seed_data import EXERCISES
+    out = {}
+    for n, g, _eq, _i in sorted(EXERCISES):
+        if FG.has(FG.slug(n)):
+            out.setdefault(g, []).append((FG.slug(n), n))
+    return [(g, out[g]) for g in S.GROUPS if g in out]
+
+
 def form_ctx(ex):
-    return dict(regions=BM.REGIONS, sel_main=BM.parse(ex.main_muscles), sel_other=BM.parse(ex.other_muscles), groups=S.GROUPS,
+    return dict(art_options=art_options(), sel_art=ex.art, regions=BM.REGIONS, sel_main=BM.parse(ex.main_muscles), sel_other=BM.parse(ex.other_muscles), groups=S.GROUPS,
                 difficulties=("Beginner", "Intermediate", "Advanced"))
 
 
