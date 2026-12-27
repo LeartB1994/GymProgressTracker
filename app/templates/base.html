@@ -15,7 +15,7 @@
 </head>
 <body>
 {% if current_user.is_authenticated and profile.onboarded %}
-<aside class="side">
+<aside class="side" id="sidenav">
   <a class="brand" href="{{ url_for('main.dashboard') }}"><span class="mark"></span>Setwise</a>
   <nav>
     {% set nav = [('main.dashboard','Dashboard'),('main.workout_new','Log workout'),('main.workouts','History'),('main.calendar_view','Calendar'),('main.progress','Progress'),('main.exercises','Exercises'),('main.measurements','Measurements'),('main.goals','Goals'),('main.achievements','Achievements'),('main.profile_page','Profile')] %}
@@ -29,6 +29,8 @@
     <form method="post" action="{{ url_for('main.logout') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Log out</button></form>
   </div>
 </aside>
+<header class="topbar"><button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidenav"><span></span><span></span><span></span></button><a class="brand" href="{{ url_for('main.dashboard') }}"><span class="mark"></span>Setwise</a></header>
+<div class="scrim" id="scrim" hidden></div>
 <main class="main">
 {% else %}<main class="plain">{% endif %}
   {% with msgs = get_flashed_messages(with_categories=true) %}

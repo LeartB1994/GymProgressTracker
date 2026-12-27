@@ -17,4 +17,12 @@ window.Setwise={csrf,css,mk,short,trio,
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.celebrate').remove()));
 document.querySelectorAll('form[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(f.dataset.confirm))e.preventDefault();}));
 setTimeout(()=>document.querySelectorAll('.toasts .toast').forEach(t=>{t.classList.add('hide');setTimeout(()=>t.remove(),500);}),4500);
+// mobile / app view: hamburger opens the side panel as a drawer
+(function(){const b=document.getElementById('burger'),s=document.getElementById('scrim');if(!b||!s)return;
+function set(o){document.body.classList.toggle('nav-open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu');s.hidden=!o;}
+b.addEventListener('click',()=>set(!document.body.classList.contains('nav-open')));
+s.addEventListener('click',()=>set(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});
+document.querySelectorAll('#sidenav a').forEach(a=>a.addEventListener('click',()=>set(false)));
+matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches)set(false);});})();
 })();
