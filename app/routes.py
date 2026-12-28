@@ -62,6 +62,18 @@ def safe_next(target):
 bp.add_app_template_global(BM.REGIONS, "REGIONS")
 
 
+@bp.app_template_global("ex_visual")
+def ex_visual(e):
+    """Thumbnail for server-rendered pages: photo, else animated illustration (still + animated url), else body map."""
+    photo = ex_img(e)
+    if photo:
+        return dict(src=photo, anim="", photo=True)
+    if e.art and FG.has(e.art):
+        return dict(src=url_for("main.exercise_art", key=e.art), anim=url_for("main.exercise_art", key=e.art, a=1), photo=False)
+    main = BM.parse(e.main_muscles) or BM.defaults(e.muscle_group)
+    return dict(src=url_for("main.muscle_map", p=",".join(main), v=BM.choose_view(main), c="auto"), anim="", photo=False)
+
+
 @bp.app_template_filter("extract")
 def f_extract(key, mapping):
     return mapping.get(key, key)

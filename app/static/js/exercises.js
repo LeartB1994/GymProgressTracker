@@ -21,7 +21,7 @@ function card(e){return `<article class="card ex-card2" data-id="${e.id}" tabind
   <div class="ex-info"><b>${esc(e.name)}</b><span class="muted">${esc(labels(e.main)||e.group)}</span>
   <span class="meta">${esc(e.equipment)} ${dots(e.difficulty)}</span></div>
   <button class="heart ${e.fav?'on':''}" data-fav="${e.id}" type="button" aria-label="${e.fav?'Remove from':'Add to'} favorites" aria-pressed="${e.fav}">${e.fav?'♥':'♡'}</button></article>`;}
-function render(){const r=list();$('grid').innerHTML=r.map(card).join('');$('none').hidden=r.length>0;
+function render(){const r=list();$('grid').innerHTML=r.map(card).join('');Setwise.watch();$('none').hidden=r.length>0;
   $('count').textContent=r.length+' exercise'+(r.length===1?'':'s');
   $('map-sel').textContent=st.region?L.regions[st.region]:'All muscles';$('map-clear').hidden=!st.region;
   document.querySelectorAll('.bm .r').forEach(g=>g.classList.toggle('sel',g.dataset.r===st.region));
@@ -61,7 +61,5 @@ function open(id){const e=L.exercises.find(x=>x.id==id);const body=$('qv-body');
   <a class="btn ghost" href="${url(L.detailUrl,e.id)}">Full page</a>${e.mine?`<a class="btn ghost" href="${url(L.editUrl,e.id)}">Edit</a>`:''}</div>`;
   if(!$('qv').open)$('qv').showModal();}
 $('qv').addEventListener('click',e=>{if(e.target===$('qv')||e.target.closest('[data-x]'))$('qv').close();const h=e.target.closest('[data-fav]');if(h)toggleFav(h.dataset.fav);});
-const hover=(e,on)=>{const im=e.target.closest&&e.target.closest('img.art');if(im&&im.dataset.anim)im.src=on?im.dataset.anim:im.dataset.still;};
-$('grid').addEventListener('mouseover',e=>hover(e,true));$('grid').addEventListener('mouseout',e=>hover(e,false));
 render();
 })();

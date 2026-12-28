@@ -141,3 +141,6 @@ dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--surf
  body.nav-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.side,.burger span{transition:none!important}}
+/* pictures are display-only: no long-press "save image" sheet on phones, taps go to the card */
+.tile img,.qtile img,.ex-card2 img,.trio img,.art-big,.ex-head img,.ex-card .ex-thumb{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ex-head{display:flex;align-items:center;gap:.8rem}.ex-head h3{margin:0}.ex-head .ex-thumb{width:72px;height:72px}.ex-head a{display:block;line-height:0}
